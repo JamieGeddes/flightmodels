@@ -24,4 +24,13 @@ export const AIRCRAFT = [
     image: 'menu/f14.jpg',
     load: () => import('./f14/index.js'),
   },
+  {
+    id: 'shuttle',
+    name: 'Space Shuttle',
+    short: 'Re-entry glider',
+    blurb: 'Meets the atmosphere at Mach 25, S-turns through the plasma to shed energy, then glides to a runway.',
+    facts: [['First flight', '1981'], ['Entry', 'Mach 25'], ['Touchdown', '~195 kt']],
+    image: 'menu/shuttle.jpg',
+    load: () => import('./shuttle/index.js'),
+  },
 ];

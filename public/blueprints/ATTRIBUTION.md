@@ -20,3 +20,13 @@ time), scaled and tinted, as a reference overlay.
 
 The file is unmodified. The demo displays cropped regions of it (one view at a
 time), scaled and tinted, as a reference overlay.
+
+`shuttle-four-view.png`
+
+- Title: STS orbiter 4-view diagram (EG-0076-07)
+- Author: NASA Dryden Flight Research Center
+- Source: https://commons.wikimedia.org/wiki/File:STS_orbiter_4-view_diagram_(EG-0076-07).png
+- Licence: Public domain (work of the US federal government, NASA)
+
+The file is unmodified. The demo displays cropped regions of it (one view at a
+time), scaled and tinted, as a reference overlay.

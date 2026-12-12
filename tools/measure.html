@@ -2,7 +2,7 @@
 <canvas id="c"></canvas>
 <script>
 // Development aid: draws a reference-drawing view enlarged, with a grid in model metres.
-// ?a=osprey&v=sideApl|sideVtol|topApl|frontVtol|frontApl   or   ?a=f14&v=top|side|front ; add &k=6 to zoom
+// ?a=osprey&v=sideApl|sideVtol|topApl|frontVtol|frontApl   or   ?a=f14&v=top|side|front   or   ?a=shuttle&v=top|side ; add &k=6 to zoom
 const SHEETS={
  osprey:{url:'/blueprints/mv22-line-drawing.svg', w:762, h:854, views:(()=>{const S=15.95, NOSE=8.88; return {
   sideApl:{crop:[30,4,316,197], toModel:(u,v)=>[NOSE+(u-308)/S,(169-v)/S], ax:['x','y']},
@@ -15,6 +15,10 @@ const SHEETS={
   top:{crop:[25,40,300,305], toModel:(u,v)=>[(u-161.75)/S, NOSE-(v-48)/S], ax:['z','x']},
   side:{crop:[272,208,542,292], toModel:(u,v)=>[NOSE-(u-286)/S, 1.185+(273-v)/S], ax:['x','y']},
   front:{crop:[255,64,517,138], toModel:(u,v)=>[-(u-386)/12.4, 2.2+(107.4-v)/12.4], ax:['z','y']},
+ };})()},
+ shuttle:{url:'/blueprints/shuttle-four-view.png', w:3000, h:2100, views:(()=>{const S=45.7, NOSE=24.0; return {
+  top:{crop:[1150,110,2900,1245], toModel:(u,v)=>[NOSE+(u-2879)/S, (v-676.5)/S], ax:['x','z']},
+  side:{crop:[1190,1150,2935,1975], toModel:(u,v)=>[NOSE-(u-1211)/S, (1955-v)/S], ax:['x','y']},
  };})()},
 };
 const p=new URLSearchParams(location.search), sheet=SHEETS[p.get('a')||'osprey'], v=sheet.views[p.get('v')||Object.keys(sheet.views)[0]], K=+(p.get('k')||5);
