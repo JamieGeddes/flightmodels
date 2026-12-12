@@ -1,5 +1,7 @@
 # Flight models
 
+**Live demo: <https://jamiegeddes.github.io/flightmodels/>**
+
 Interactive real-time 3D explainers (Three.js), one per aircraft. Pick an aircraft from the buttons under the title,
 or open `?aircraft=<id>` directly.
 
@@ -12,6 +14,8 @@ or open `?aircraft=<id>` directly.
 npm install
 npm run dev      # opens http://localhost:5173
 ```
+
+Pushes to `main` build and deploy the site to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Controls
 
