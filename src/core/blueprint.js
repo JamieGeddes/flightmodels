@@ -2,15 +2,17 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // Reference-drawing overlay for checking a model's likeness. Each aircraft package supplies a config:
-//   { sheet: { url, w, h }, unitsPerM, storageKey, credit (HTML), views: [...], pose(view) -> timeline state }
+//   { sheet: { url, w, h, k? }, unitsPerM, storageKey, credit (HTML), views: [...], pose(view) -> timeline state }
+// sheet.k is the supersampling factor for the drawing (default 4; use 1 for large photos or renders).
 // A view: { id, label, pose, crop: [x0, y0, x1, y1], anchor: [u, v], model: [along, height], dir, up, unitsPerM? }
 // in the sheet's own pixel units; `anchor` is the drawing point that sits at model coordinates `model`.
+// A view may carry its own `sheet`, for references that come as one image per view.
 
 async function sheetTexture(SHEET) {
   const img = new Image();
   img.src = SHEET.url;
   await img.decode();
-  const K = 4, c = document.createElement('canvas');
+  const K = SHEET.k ?? 4, c = document.createElement('canvas');
   c.width = SHEET.w * K; c.height = SHEET.h * K;
   const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
@@ -73,6 +75,7 @@ export function createBlueprint({ renderer, scene, world, aircraft, config }) {
   controls.zoomToCursor = true;
 
   const drawMat = new THREE.MeshBasicMaterial({ color: 0xffb547, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false, toneMapped: false });
+  const drawMats = [];
   const grid = gridLines(0x7fb8d8);
   const background = new THREE.Color(0x0c1c2c);
   const overrides = {
@@ -86,9 +89,18 @@ export function createBlueprint({ renderer, scene, world, aircraft, config }) {
   const B = { active: false, view: VIEWS[0].id, display: 'shaded', opacity: 0.85, camera: cam };
 
   async function load() {
-    const tex = await sheetTexture(SHEET);
-    drawMat.map = tex; drawMat.needsUpdate = true;
-    planes = Object.fromEntries(VIEWS.map((v) => [v.id, viewPlane(v, tex, drawMat, SHEET, UNITS_PER_M)]));
+    // one texture and material per sheet; views without their own sheet use the shared one
+    const sheets = new Map();
+    for (const v of VIEWS) {
+      const sh = v.sheet ?? SHEET;
+      if (!sheets.has(sh.url)) {
+        const mat = sheets.size ? drawMat.clone() : drawMat;
+        mat.map = await sheetTexture(sh); mat.needsUpdate = true;
+        sheets.set(sh.url, mat);
+        drawMats.push(mat);
+      }
+    }
+    planes = Object.fromEntries(VIEWS.map((v) => { const sh = v.sheet ?? SHEET; return [v.id, viewPlane(v, sheets.get(sh.url).map, sheets.get(sh.url), sh, UNITS_PER_M)]; }));
     for (const p of Object.values(planes)) { p.mesh.visible = false; p.mesh.renderOrder = 10; overlay.add(p.mesh); }
     overlay.add(grid);
   }
@@ -137,7 +149,7 @@ export function createBlueprint({ renderer, scene, world, aircraft, config }) {
   panel.querySelectorAll('[data-bpview]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.bpview)));
   panel.querySelectorAll('[data-bpdisplay]').forEach((b) => b.addEventListener('click', () => { B.display = b.dataset.bpdisplay; syncPanel(); }));
   const inputs = { opacity: panel.querySelector('#bpOpacity'), dx: panel.querySelector('#bpDx'), dy: panel.querySelector('#bpDy'), scale: panel.querySelector('#bpScale') };
-  inputs.opacity.addEventListener('input', () => { B.opacity = +inputs.opacity.value; drawMat.opacity = B.opacity; syncPanel(); });
+  inputs.opacity.addEventListener('input', () => { B.opacity = +inputs.opacity.value; for (const m of drawMats) m.opacity = B.opacity; syncPanel(); });
   for (const k of ['dx', 'dy']) inputs[k].addEventListener('input', () => { calib[B.view][k] = +inputs[k].value; applyCalib(); });
   inputs.scale.addEventListener('input', () => { calib[B.view].scale = +inputs.scale.value / 100; applyCalib(); });
   panel.querySelector('#bpReset').addEventListener('click', () => { calib[B.view] = { dx: 0, dy: 0, scale: 1 }; applyCalib(); });
