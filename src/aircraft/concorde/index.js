@@ -51,7 +51,7 @@ export default {
       TL, aircraft, world, audio, instruments,
       camera: {
         keys, chase: [-110, 18, 0], minDistance: 25, maxDistance: 1200,
-        far: 600000, // the horizon is some 500 km away from 60,000 ft
+        far: 600000, // the horizon is some 480 km away from 60,000 ft
         clamp(p) { p.y = Math.max(1.6, p.y); },
       },
       // look at the middle of the aircraft rather than the main wheels

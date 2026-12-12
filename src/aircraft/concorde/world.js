@@ -3,9 +3,7 @@ import { rng, smooth } from '../../core/math.js';
 import { canvasTex } from '../../core/geometry.js';
 import { createSkyAndLights } from '../../core/environment.js';
 import { createAirport } from '../../core/airport.js';
-import { createOcean } from '../f14/ocean.js';
-
-const FAR = 1e8; // the ocean shader's ships, parked out of sight
+import { createOcean } from '../../core/ocean.js';
 
 function puffTexture() {
   return canvasTex(64, (g, S) => {
@@ -99,9 +97,12 @@ export function createWorld(renderer, scene, aircraft) {
   const env = createSkyAndLights(renderer, scene, {
     elevation: 38, azimuth: 215, turbidity: 2.4, rayleigh: 1.3, mie: 0.003, mieG: 0.86,
     envIntensity: 0.8, hemiSky: 0xc8dcf2, hemiGround: 0x34413a, hemiIntensity: 0.55, sunIntensity: 3.4, shadowSize: 44, shadowMap: 4096,
+    // The shared sky handles altitude: it darkens the sky, dims the sky light and draws the curved Earth
+    // from 8 km. The fog thins from 3 km to a quarter by 18 km, so the sea still looks blue from Mach 2
+    // cruise. The sea grows with altitude to reach the horizon, so there is no flat edge to hide.
+    fogFade: [3000, 18000], fogFloor: 0.25,
   });
-  const FOG = 0.00006;
-  scene.fog = new THREE.FogExp2(0xa9bfd0, FOG);
+  scene.fog = new THREE.FogExp2(0xa9bfd0, 0.00006);
 
   const ocean = createOcean(scene);
   const airport = createAirport();
@@ -109,38 +110,25 @@ export function createWorld(renderer, scene, aircraft) {
   const clouds = createClouds(scene);
   const puffs = createPuffs(scene);
   const scenery = scene.children.filter((o) => !existing.has(o) && !o.isLight);
-  const envI = scene.environmentIntensity;
-  const fog = scene.fog, fogLow = fog.color.clone(), fogHigh = new THREE.Color(0xc4d2de);
-  // The shared ocean is a single quad. Stretched to the horizon, its two huge triangles lose so much depth
-  // precision that slivers of sea flicker through the land, so give it a fine grid and only grow it with height.
+  const fog = scene.fog;
+  // The shared ocean is a single quad. Stretched towards the horizon, its two huge triangles lose so much
+  // depth precision that slivers of sea flicker through the land, so give it a fine grid.
   ocean.mesh.geometry.dispose();
   ocean.mesh.geometry = new THREE.PlaneGeometry(90000, 90000, 96, 96).rotateX(-Math.PI / 2);
-  const u = env.sky.material.uniforms;
-  const sky0 = { rayleigh: u.rayleigh.value, turbidity: u.turbidity.value };
 
   const tmp = new THREE.Vector3(), vel = new THREE.Vector3(), wheels = [new THREE.Vector3(), new THREE.Vector3()], noz = [];
   let smokeAcc = 0, sprayAcc = 0, lastShift = 0;
 
   return {
-    sunDir: env.sunDir, airport,
+    sunDir: env.sunDir, airport, sky: env,
     update(cg, st, dt, time) {
       env.follow(cg, 500);
-      env.sky.position.copy(cg);                       // the sky box travels with the aircraft up to 60,000 ft
-      ocean.update(cg, time, FAR, { x: FAR, z: 0 });
+      ocean.update(cg, time);
       ocean.mesh.position.y = -1.5;                   // keep the sea clearly below the land and runway
-      const span = Math.min(14, Math.max(1, cg.y / 1300)); // 90 km across near the ground, 1,260 km (to the horizon) at 60,000 ft
+      const span = Math.min(14, Math.max(1, cg.y / 1300)); // 90 km across near the ground, 1,260 km (past the horizon) at 60,000 ft
       ocean.mesh.scale.set(span, 1, span);
       clouds.update(cg);
       if (st.shift !== lastShift) { puffs.clear(); lastShift = st.shift; }
-
-      // thinner air: a darker, less hazy sky and less fog towards 60,000 ft; the fog pales towards the
-      // sky's colour so the far sea melts into the horizon haze
-      const k = smooth(2000, 17000, cg.y);
-      u.rayleigh.value = sky0.rayleigh * (1 - 0.55 * k);
-      u.turbidity.value = sky0.turbidity * (1 - 0.6 * k);
-      fog.density = FOG * (1 - 0.75 * k);
-      scene.environmentIntensity = envI * (1 - 0.5 * k); // less bright sky reflected by the sea far below
-      fog.color.copy(fogLow).lerp(fogHigh, k);
 
       // PAPI as seen from the cockpit
       const dx = cg.x - 400, eye = cg.y + 2;
