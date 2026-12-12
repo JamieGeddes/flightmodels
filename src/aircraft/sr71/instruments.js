@@ -3,7 +3,7 @@ import { KT, FT, LB, SPIKE_TRAVEL, spikeSchedule } from './timeline.js';
 const PANEL = `
   <div class="inst-head">
     <span class="label">Inlet (port)</span>
-    <span class="mode" id="modeBadge" data-mode="LOCKED">LOCKED</span>
+    <span class="mode inlet-mode" id="modeBadge" data-mode="LOCKED">LOCKED</span>
   </div>
   <div class="dial-wrap inlet-wrap">
     <svg id="inletDiag" viewBox="0 0 280 128"></svg>
