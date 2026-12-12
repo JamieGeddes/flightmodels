@@ -17,6 +17,35 @@ npm run dev      # opens http://localhost:5173
 
 Pushes to `main` build and deploy the site to GitHub Pages (`.github/workflows/pages.yml`).
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/osprey-conversion.jpg" alt="V-22 Osprey tilting its nacelles forward during conversion, with the nacelle dial and conversion corridor chart"></td>
+    <td width="50%"><img src="docs/screenshots/osprey-forces.jpg" alt="V-22 Osprey in airplane-mode cruise with rotor thrust, wing lift and weight arrows"></td>
+  </tr>
+  <tr>
+    <td>Osprey: conversion from helicopter to airplane mode, plotted on the conversion corridor</td>
+    <td>Osprey: airplane-mode cruise with force arrows (F)</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/f14-launch.jpg" alt="F-14 Tomcat leaving the carrier bow in full afterburner with wings spread to 20 degrees"></td>
+    <td><img src="docs/screenshots/f14-supersonic.jpg" alt="F-14 Tomcat from behind at Mach 1.3 with wings swept to 68 degrees"></td>
+  </tr>
+  <tr>
+    <td>F-14: catapult launch off the bow, wings at 20°</td>
+    <td>F-14: supersonic dash with the wings swept to 68° (chase camera)</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/f14-trap.jpg" alt="F-14 Tomcat caught by the arrester wire on the carrier's angled deck"></td>
+    <td><img src="docs/screenshots/f14-blueprint.jpg" alt="Blueprint overlay comparing the F-14 model's top view with a reference three-view drawing"></td>
+  </tr>
+  <tr>
+    <td>F-14: arrested landing on the angled deck</td>
+    <td>Blueprint overlay: the F-14 model against its reference drawing (B)</td>
+  </tr>
+</table>
+
 ## Controls
 
 | Key | Action |
