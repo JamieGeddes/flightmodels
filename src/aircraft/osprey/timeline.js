@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { clamp01, smooth, smoother, lerp } from '../../core/math.js';
 
 // Every quantity in the demo is a pure function of time, so the timeline can be
 // scrubbed freely and the camera, instruments and model always agree.
@@ -7,10 +8,6 @@ export const VC = 125; // cruise speed, m/s (~243 kt)
 const G = 9.81;
 const DEG = Math.PI / 180;
 
-export const clamp01 = (x) => Math.min(1, Math.max(0, x));
-export const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const smoother = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
-const lerp = (a, b, t) => a + (b - a) * t;
 
 export const PHASES = [
   {

@@ -1,13 +1,7 @@
 import { CORRIDOR } from './timeline.js';
+import { smooth } from '../../core/math.js';
 
 const KT = 1.943844, FT = 3.28084;
-const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
-function interp(xs, ys, x) {
-  if (x <= xs[0]) return ys[0];
-  for (let i = 0; i < xs.length - 1; i++) if (x <= xs[i + 1]) return ys[i] + (ys[i + 1] - ys[i]) * (x - xs[i]) / (xs[i + 1] - xs[i]);
-  return ys[ys.length - 1];
-}
 
 function buildDial(svg) {
   const cx = 78, cy = 112, R = 86, NS = 'http://www.w3.org/2000/svg';
@@ -38,31 +32,29 @@ function buildDial(svg) {
   };
 }
 
-export function createUI(TL, H) {
+const PANEL = `
+  <div class="inst-head">
+    <span class="label">Nacelle angle</span>
+    <span class="mode" id="modeBadge" data-mode="VTOL">VTOL MODE</span>
+  </div>
+  <div class="dial-wrap">
+    <svg id="dial" viewBox="-10 0 200 130"></svg>
+    <div class="dial-val" id="nacVal">90.0°</div>
+  </div>
+  <div class="readouts">
+    <div><span>Airspeed</span><b id="rIas">0</b><em>kt</em></div>
+    <div><span>Altitude</span><b id="rAlt">0</b><em>ft</em></div>
+    <div><span>Rotor</span><b id="rNr">0</b><em>% Nr</em></div>
+    <div><span>Pitch</span><b id="rPitch">0</b><em></em></div>
+    <div><span>Gear</span><b id="rGear">DOWN</b><em></em></div>
+    <div><span>Flaperons</span><b id="rFlap">0°</b><em></em></div>
+  </div>
+  <div class="inst-head sub"><span class="label">Conversion corridor</span><span class="axis">nacelle ° vs airspeed kt</span></div>
+  <canvas id="corridor"></canvas>`;
+
+export function createInstruments(el, TL) {
+  el.innerHTML = PANEL;
   const $ = (id) => document.getElementById(id);
-  const bar = $('tlBar'), fill = $('tlFill'), segs = [];
-  TL.phases.forEach((p, i) => {
-    const s = document.createElement('button');
-    s.className = 'seg'; s.style.flexGrow = (p.t1 - p.t0).toFixed(2);
-    s.innerHTML = `<span>${p.short}</span>`;
-    s.title = p.title;
-    bar.appendChild(s); segs.push(s);
-  });
-
-  let dragging = false;
-  const seekEv = (e) => { const r = bar.getBoundingClientRect(); H.seek(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * TL.total); };
-  bar.addEventListener('pointerdown', (e) => { dragging = true; bar.setPointerCapture(e.pointerId); seekEv(e); });
-  bar.addEventListener('pointermove', (e) => { if (dragging) seekEv(e); });
-  bar.addEventListener('pointerup', () => { dragging = false; });
-
-  $('btnPlay').addEventListener('click', H.togglePlay);
-  $('btnRestart').addEventListener('click', () => H.seek(0, true));
-  document.querySelectorAll('[data-speed]').forEach((b) => b.addEventListener('click', () => H.speed(+b.dataset.speed)));
-  document.querySelectorAll('[data-cam]').forEach((b) => b.addEventListener('click', () => H.cam(b.dataset.cam)));
-  document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => H.toggle(b.dataset.toggle)));
-  $('btnStow').addEventListener('click', H.stow);
-  document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => H.seek(TL.phases[+b.dataset.jump].t0 + 0.01, true)));
-
   const dial = buildDial($('dial'));
 
   // conversion corridor chart
@@ -100,44 +92,23 @@ export function createUI(TL, H) {
     ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#ffb547'; ctx.fill();
   }
 
-  let lastPhase = -1;
   const txt = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 
   return {
     update(st, S) {
-      if (st.phase !== lastPhase) {
-        lastPhase = st.phase;
-        const p = TL.phases[st.phase], card = $('phaseCard');
-        card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
-        txt('phaseNum', String(st.phase + 1).padStart(2, '0'));
-        txt('phaseName', p.title); txt('phaseText', p.text); txt('phaseFact', p.fact);
-        segs.forEach((s, i) => s.classList.toggle('active', i === st.phase));
-      }
-      $('phaseProg').style.width = `${(st.phaseU * 100).toFixed(1)}%`;
-      fill.style.width = `${(st.t / TL.total * 100).toFixed(2)}%`;
-      txt('tlTime', `${fmtTime(st.t)} / ${fmtTime(TL.total)}`);
-
-      const n = S.stowNacelle ?? st.nacelle;
+      const stowNacelle = S.action > 0 ? st.nacelle * (1 - smooth(0.5, 0.72, S.action)) : null;
+      const n = stowNacelle ?? st.nacelle;
       dial.set(n);
       txt('nacVal', n.toFixed(1) + '°');
-      const mode = S.stow > 0.02 ? 'STOWING' : n >= 85 ? 'VTOL' : n <= 0.5 ? 'AIRPLANE' : 'CONVERSION';
+      const mode = S.action > 0.02 ? 'STOWING' : n >= 85 ? 'VTOL' : n <= 0.5 ? 'AIRPLANE' : 'CONVERSION';
       const badge = $('modeBadge'); txt('modeBadge', mode + ' MODE'); badge.dataset.mode = mode;
       txt('rIas', Math.round(st.v * KT).toString());
       txt('rAlt', Math.round(st.alt * FT).toString());
       txt('rNr', Math.round(st.rotor * st.nr).toString());
       txt('rGear', st.gear > 0.99 ? 'DOWN' : st.gear < 0.01 ? 'UP' : 'TRANSIT');
-      txt('rFlap', Math.round(st.flap * (1 - (S.stow > 0.4 ? 1 : 0))) + '°');
+      txt('rFlap', Math.round(st.flap * (1 - (S.action > 0.4 ? 1 : 0))) + '°');
       txt('rPitch', (st.pitch * (1 - st.wow) * 57.2958).toFixed(1) + '°');
       drawCorridor(st.t, st);
-
-      $('btnPlay').dataset.state = S.playing ? 'playing' : 'paused';
-      document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('on', +b.dataset.speed === S.speed));
-      document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === S.cam));
-      document.querySelectorAll('[data-toggle]').forEach((b) => b.classList.toggle('on', !!S[b.dataset.toggle]));
-      $('legend').classList.toggle('show', !!S.forces);
-      const stowBtn = $('btnStow');
-      stowBtn.disabled = !S.canStow;
-      stowBtn.classList.toggle('on', S.stowTarget === 1);
     },
   };
 }

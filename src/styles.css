@@ -22,13 +22,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f13; col
 }
 
 /* brand */
-.brand { position: fixed; top: 22px; left: 26px; pointer-events: none; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
+.brand { position: fixed; top: 22px; left: 26px; pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 1px 14px rgba(0, 0, 0, 0.45); }
+.brand::before { content: ''; position: absolute; inset: -40px -90px -24px -60px; z-index: -1; background: radial-gradient(ellipse at 30% 40%, rgba(8, 12, 16, 0.5), rgba(8, 12, 16, 0) 70%); pointer-events: none; }
 .brand .eyebrow { font: 600 10.5px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
 .brand h1 { margin: 6px 0 4px; font-size: 34px; font-weight: 750; letter-spacing: -0.02em; }
 .brand p { margin: 0; font-size: 13px; color: rgba(232, 238, 242, 0.85); max-width: 380px; }
+.picker { display: flex; gap: 6px; margin-top: 12px; pointer-events: auto; }
+.picker a { display: flex; flex-direction: column; gap: 1px; padding: 6px 11px 7px; border-radius: 9px; text-decoration: none; color: var(--text); background: var(--bg); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: background 0.15s, border-color 0.15s; text-shadow: none; }
+.picker a:hover { background: rgba(255, 255, 255, 0.12); }
+.picker a b { font-size: 12.5px; font-weight: 650; }
+.picker a small { font-size: 10.5px; color: var(--muted); }
+.picker a.on { border-color: rgba(255, 181, 71, 0.6); background: rgba(255, 181, 71, 0.16); }
+.picker a.on small { color: #ffd79a; }
 
 /* phase card */
-.phase-card { top: 150px; left: 22px; width: 360px; padding: 16px 18px 16px; }
+.phase-card { top: 196px; left: 22px; width: 360px; padding: 16px 18px 16px; }
 .phase-head { display: flex; align-items: center; gap: 12px; font: 500 11px var(--mono); color: var(--muted); }
 .phase-idx b { color: var(--amber); font-weight: 700; }
 .phase-bar { flex: 1; height: 2px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
@@ -80,6 +88,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f13; col
 .seg:last-child { border-right: 0; }
 .seg span { overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
 .seg.active { color: #fff; font-weight: 650; }
+.lapse { display: none; margin-left: auto; font: 700 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; color: #04171a; background: var(--cyan); }
+.lapse.show { display: inline-block; }
 .tl-time { font: 500 12px var(--mono); color: var(--muted); min-width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; align-items: center; }
 .group { display: flex; align-items: center; gap: 4px; }
@@ -88,7 +98,7 @@ button { font: 550 12.5px var(--sans); color: var(--text); background: rgba(255,
 button:hover { background: rgba(255, 255, 255, 0.12); }
 button.on { background: rgba(255, 181, 71, 0.18); border-color: rgba(255, 181, 71, 0.6); color: #ffd79a; }
 button:disabled { opacity: 0.35; cursor: not-allowed; }
-#btnStow.on { background: rgba(123, 108, 246, 0.25); border-color: #7b6cf6; color: #d6d0ff; }
+#btnAction.on { background: rgba(123, 108, 246, 0.25); border-color: #7b6cf6; color: #d6d0ff; }
 button.icon { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; }
 button.icon svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 button.play { background: var(--amber); color: #1b1203; border-color: transparent; }
@@ -121,7 +131,7 @@ button.play[data-state='playing'] .i-play, button.play[data-state='paused'] .i-p
 .bp-panel { display: none; top: 22px; right: 22px; width: 318px; padding: 16px; max-height: calc(100vh - 44px); overflow-y: auto; }
 body.bp-mode .bp-panel { display: block; }
 body.bp-mode .phase-card, body.bp-mode .instruments, body.bp-mode .controls, body.bp-mode .legend { display: none; }
-body.bp-mode .brand p { display: none; }
+body.bp-mode .brand p, body.bp-mode .picker { display: none; }
 .bp-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
 .bp-head .eyebrow { font: 600 10.5px var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
 .bp-head h3 { margin: 4px 0 0; font-size: 18px; font-weight: 680; }
@@ -137,3 +147,17 @@ body.bp-mode .brand p { display: none; }
 .bp-hint { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
 .bp-credit { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.45; color: var(--muted); }
 .bp-credit a { color: #cfeef4; }
+
+/* F-14 sweep instruments and control */
+.mode[data-mode='SPREAD'] { color: #1b1203; background: var(--amber); }
+.mode[data-mode='SWEEPING'] { color: #04171a; background: var(--cyan); }
+.mode[data-mode='SWEPT'] { color: #06180a; background: var(--green); }
+.mode[data-mode='OVERSWEEP'] { color: #fff; background: #7b6cf6; }
+.sweep-wrap .dial-val { top: 2px; bottom: auto; right: 4px; }
+.dial-sub { position: absolute; top: 34px; right: 6px; font: 600 10px var(--mono); letter-spacing: 0.08em; color: var(--muted); }
+.dial-body { fill: #dfe6ea; }
+.dial-track.over { stroke: rgba(123, 108, 246, 0.35); }
+.dial-prog.over { stroke: #9d90ff; }
+#sweepSlider { width: 120px; accent-color: var(--amber); margin: 0 4px 0 6px; }
+#sweepSlider.dim { opacity: 0.45; }
+.sweep-set { font: 600 12px var(--mono); min-width: 34px; color: var(--text); }

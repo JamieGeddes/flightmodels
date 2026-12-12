@@ -1,30 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// Reference-drawing overlay for checking the model's likeness.
-// Drawing: "Bell Boeing MV-22 Osprey line drawing" by Jetijones, CC BY 3.0, via Wikimedia Commons.
-// All coordinates below are in the SVG's own units (762 x 854); measured from the file.
+// Reference-drawing overlay for checking a model's likeness. Each aircraft package supplies a config:
+//   { sheet: { url, w, h }, unitsPerM, storageKey, credit (HTML), views: [...], pose(view) -> timeline state }
+// A view: { id, label, pose, crop: [x0, y0, x1, y1], anchor: [u, v], model: [along, height], dir, up, unitsPerM? }
+// in the sheet's own pixel units; `anchor` is the drawing point that sits at model coordinates `model`.
 
-const SHEET = { url: '/blueprints/mv22-line-drawing.svg', w: 762, h: 854 };
-// Drawing units per metre: rotor diameter (11.6 m) in the side view and width across
-// rotors (25.8 m) in the top view both give ~15.9-16.0.
-const UNITS_PER_M = 15.95;
-const NOSE_X = 8.92; // model nose tip
-// The drawing omits extended gear; its ground line is taken as the model's 0.2 m belly line.
-const GROUND = 0.2;
-
-const VIEWS = [
-  { id: 'sideVtol', label: 'Side · VTOL', pose: 90, crop: [420, 55, 704, 176], anchor: [426.75, 169], model: [NOSE_X, GROUND], dir: [0, 0, -1], up: [0, 1, 0] },
-  { id: 'sideApl', label: 'Side · airplane', pose: 0, crop: [30, 4, 316, 197], anchor: [308, 169], model: [NOSE_X, GROUND], dir: [0, 0, 1], up: [0, 1, 0] },
-  { id: 'frontVtol', label: 'Front · VTOL', pose: 90, crop: [382, 263, 762, 383], anchor: [565.6, 377], model: [0, GROUND], dir: [1, 0, 0], up: [0, 1, 0] },
-  { id: 'frontApl', label: 'Front · airplane', pose: 0, crop: [0, 229, 380, 401], anchor: [205.5, 377], model: [0, GROUND], dir: [1, 0, 0], up: [0, 1, 0] },
-  { id: 'topVtol', label: 'Top · VTOL', pose: 90, crop: [455, 428, 742, 845], anchor: [461, 637.5], model: [NOSE_X, 0], dir: [0, 1, 0], up: [0, 0, 1] },
-  { id: 'topApl', label: 'Top · airplane', pose: 0, crop: [52, 430, 340, 854], anchor: [332.75, 642.6], model: [NOSE_X, 0], dir: [0, 1, 0], up: [0, 0, -1] },
-];
-
-const STORE = 'osprey-blueprint-calibration';
-
-async function sheetTexture() {
+async function sheetTexture(SHEET) {
   const img = new Image();
   img.src = SHEET.url;
   await img.decode();
@@ -46,8 +28,8 @@ async function sheetTexture() {
   return tex;
 }
 
-function viewPlane(v, tex, material) {
-  const s = 1 / UNITS_PER_M;
+function viewPlane(v, tex, material, SHEET, unitsPerM) {
+  const s = 1 / (v.unitsPerM ?? unitsPerM);
   const [x0, y0, x1, y1] = v.crop, [au, av] = v.anchor;
   const geo = new THREE.PlaneGeometry((x1 - x0) * s, (y1 - y0) * s);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -81,7 +63,9 @@ function gridLines(color) {
   return grp;
 }
 
-export function createBlueprint({ renderer, scene, world, osprey, TL }) {
+export function createBlueprint({ renderer, scene, world, aircraft, config }) {
+  const { sheet: SHEET, unitsPerM: UNITS_PER_M, views: VIEWS, storageKey: STORE } = config;
+  document.getElementById('bpCredit').innerHTML = config.credit;
   const overlay = new THREE.Scene();
   const cam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 400);
   const controls = new OrbitControls(cam, renderer.domElement);
@@ -99,12 +83,12 @@ export function createBlueprint({ renderer, scene, world, osprey, TL }) {
 
   let planes = null, ready = null;
   const calib = Object.assign(Object.fromEntries(VIEWS.map((v) => [v.id, { dx: 0, dy: 0, scale: 1 }])), JSON.parse(localStorage.getItem(STORE) || '{}'));
-  const B = { active: false, view: 'sideVtol', display: 'shaded', opacity: 0.85, camera: cam };
+  const B = { active: false, view: VIEWS[0].id, display: 'shaded', opacity: 0.85, camera: cam };
 
   async function load() {
-    const tex = await sheetTexture();
+    const tex = await sheetTexture(SHEET);
     drawMat.map = tex; drawMat.needsUpdate = true;
-    planes = Object.fromEntries(VIEWS.map((v) => [v.id, viewPlane(v, tex, drawMat)]));
+    planes = Object.fromEntries(VIEWS.map((v) => [v.id, viewPlane(v, tex, drawMat, SHEET, UNITS_PER_M)]));
     for (const p of Object.values(planes)) { p.mesh.visible = false; p.mesh.renderOrder = 10; overlay.add(p.mesh); }
     overlay.add(grid);
   }
@@ -144,10 +128,7 @@ export function createBlueprint({ renderer, scene, world, osprey, TL }) {
   function setView(id) { B.view = id; applyCalib(); frameView(); }
 
   function pose() {
-    const st = TL.state(0);
-    const n = view().pose;
-    Object.assign(st, { pos: new THREE.Vector3(), alt: 0, heading: 0, pitch: 0, bank: 0, wow: 1, nacelle: n, rotor: 0, nr: 100, gear: 1, ramp: 0, flap: 65 * THREE.MathUtils.smoothstep(n, 55, 85), v: 0 });
-    osprey.update(st, 0, 0, { stow: 0, labels: false, forces: false });
+    aircraft.update(config.pose(view()), 0, 0, { action: 0, labels: false, forces: false });
   }
 
   /* ------------------------------------------------------------- panel */

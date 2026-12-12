@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>V-22 Osprey · Tiltrotor flight modes</title>
+  <title>Flight models</title>
   <link rel="stylesheet" href="/src/styles.css">
 </head>
 <body>
@@ -11,13 +11,14 @@
 
   <header class="brand">
     <div class="eyebrow">Interactive explainer</div>
-    <h1>V-22 Osprey</h1>
-    <p>How a tiltrotor takes off like a helicopter and cruises like an aeroplane</p>
+    <h1 id="brandName"></h1>
+    <p id="brandTagline"></p>
+    <nav class="picker" id="picker" aria-label="Aircraft"></nav>
   </header>
 
   <section class="panel phase-card" id="phaseCard">
     <div class="phase-head">
-      <span class="phase-idx"><b id="phaseNum">01</b> / 08</span>
+      <span class="phase-idx"><b id="phaseNum">01</b> / <span id="phaseCount">08</span></span>
       <div class="phase-bar"><i id="phaseProg"></i></div>
     </div>
     <h2 id="phaseName"></h2>
@@ -25,26 +26,7 @@
     <div class="phase-fact" id="phaseFact"></div>
   </section>
 
-  <aside class="panel instruments">
-    <div class="inst-head">
-      <span class="label">Nacelle angle</span>
-      <span class="mode" id="modeBadge" data-mode="VTOL">VTOL MODE</span>
-    </div>
-    <div class="dial-wrap">
-      <svg id="dial" viewBox="-10 0 200 130"></svg>
-      <div class="dial-val" id="nacVal">90.0°</div>
-    </div>
-    <div class="readouts">
-      <div><span>Airspeed</span><b id="rIas">0</b><em>kt</em></div>
-      <div><span>Altitude</span><b id="rAlt">0</b><em>ft</em></div>
-      <div><span>Rotor</span><b id="rNr">0</b><em>% Nr</em></div>
-      <div><span>Pitch</span><b id="rPitch">0</b><em></em></div>
-      <div><span>Gear</span><b id="rGear">DOWN</b><em></em></div>
-      <div><span>Flaperons</span><b id="rFlap">0°</b><em></em></div>
-    </div>
-    <div class="inst-head sub"><span class="label">Conversion corridor</span><span class="axis">nacelle ° vs airspeed kt</span></div>
-    <canvas id="corridor"></canvas>
-  </aside>
+  <aside class="panel instruments" id="instruments"></aside>
 
   <footer class="panel controls">
     <div class="tl-row">
@@ -70,7 +52,8 @@
       <div class="group"><span class="glabel">Overlay</span>
         <button data-toggle="labels" title="L">Labels</button><button data-toggle="forces" title="F">Forces</button><button data-toggle="sound" title="M">Sound</button><button id="btnBlueprint" title="B: compare the model with a reference drawing">Blueprint</button>
       </div>
-      <div class="group"><button id="btnStow" title="S: available when parked with rotors stopped">Stow wing</button></div>
+      <div class="group" id="modelControls"></div>
+      <span class="lapse" id="lapse" title="This stretch plays faster than real time">Time-lapse</span>
     </div>
   </footer>
 
@@ -95,16 +78,12 @@
     </div>
     <div class="bp-cursor"><span>Cursor (model)</span><b id="bpCursor">move over the view</b></div>
     <p class="bp-hint">Scroll to zoom, drag to pan.</p>
-    <p class="bp-credit">Reference drawing: <a href="https://commons.wikimedia.org/wiki/File:Bell_Boeing_MV-22_Osprey_line_drawing.svg" target="_blank" rel="noopener">“Bell Boeing MV-22 Osprey line drawing”</a> by Jetijones, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, via Wikimedia Commons. Cropped, tinted and scaled for display.</p>
+    <p class="bp-credit" id="bpCredit"></p>
   </aside>
 
-  <div class="legend" id="legend">
-    <span><i style="background:#5fd4e6"></i>Rotor thrust</span>
-    <span><i style="background:#7be08a"></i>Wing lift</span>
-    <span><i style="background:#ffa94d"></i>Weight</span>
-  </div>
+  <div class="legend" id="legend"></div>
 
-  <div class="loading" id="loading"><div><div class="spinner"></div>Building the Osprey…</div></div>
+  <div class="loading" id="loading"><div><div class="spinner"></div><span id="loadingText">Loading…</span></div></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

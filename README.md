@@ -1,7 +1,12 @@
-# V-22 Osprey: tiltrotor flight modes
+# Flight models
 
-Interactive real-time 3D demo (Three.js) of the V-22 going from parked, through vertical take-off,
-conversion and airplane-mode cruise, then reconversion, vertical landing and shutdown.
+Interactive real-time 3D explainers (Three.js), one per aircraft. Pick an aircraft from the buttons under the title,
+or open `?aircraft=<id>` directly.
+
+| Aircraft | `?aircraft=` | What it shows |
+| --- | --- | --- |
+| V-22 Osprey | `osprey` | Tiltrotor: parked, vertical take-off, conversion, airplane-mode cruise, reconversion, vertical landing |
+| F-14 Tomcat | `f14` | Variable-sweep wing, flown off and back onto an aircraft carrier at sea |
 
 ```sh
 npm install
@@ -16,44 +21,70 @@ npm run dev      # opens http://localhost:5173
 | ← / → | Seek 5 s |
 | R | Restart |
 | 1 / 2 / 3 | Cinematic / chase / orbit camera (dragging the view also switches to orbit) |
-| L | Labelled callouts and the wing cross-shaft |
-| F | Force arrows: rotor thrust, wing lift, weight |
-| M | Synthesised rotor sound |
-| S | Blade-fold and wing-stow sequence (when parked with rotors stopped) |
+| L | Labelled callouts (Osprey: wing cross-shaft; F-14: sweep range fans and pivots) |
+| F | Force arrows |
+| M | Synthesised engine sound |
 | B / Esc | Blueprint overlay: compare the model with a reference drawing |
+| S | Osprey: blade-fold and wing-stow sequence (when parked with rotors stopped) |
+| W, ↑ / ↓ | F-14: toggle manual wing sweep, and sweep back / forward by hand |
 
 Click or drag the timeline to scrub; every state is a pure function of time.
 
+## F-14 Tomcat: swing wing at sea
+
+The sortie runs from the bow catapult to an arrested landing on the angled deck:
+
+1. Parked with the wings in 75° oversweep, then engine start and wing spread to 20°, flaps and slats down
+2. Taxi over the jet blast deflector, nose-gear kneel and launch bar, deflector up, full afterburner (the gear later folds into bays: mains twist flat into the gloves, the nose leg folds forward; the bay doors open only while the gear moves, and small doors on the legs show when it is down)
+3. Catapult launch: 94 m stroke to about 155 kt (2.4 g), 25 kt of wind over the deck
+4. Climb-out and clean-up, then the wings sweep back on the Mach schedule; supersonic dash at 68° with a vapour cone at Mach 1
+5. Return: wings forward, run-in at 800 ft, overhead break, downwind at 600 ft with gear, flaps and hook down
+6. Final turn and a 3.5° glideslope ("the groove") to the 3-wire, then arrestment in 95 m
+7. Taxi clear and back into oversweep
+
+The instruments show the sweep on a top-view dial and plot the flight on a sweep-against-Mach chart with the
+(approximate) automatic schedule. **Manual sweep** lets you sweep by hand: anywhere on deck, but in flight only
+further back than the schedule, as in the real aircraft. Flaps and slats lock out once the wings leave 20°.
+
+Positions are worked out in the carrier's frame (the ship steams at 15 kt), so airspeed includes the wind over
+the deck. The far-off part of the flight plays as a labelled time-lapse (2× to 5×) so the sortie fits in about
+three minutes; the launch, break, groove and trap run in real time.
+
 ## Blueprint overlay
 
-Press **B** (or the Blueprint button) to pose the aircraft at the origin and view it with an
-orthographic camera against a scaled reference drawing, in six views: side, front and top, each in
-VTOL and airplane mode. Use it to check proportions while editing `src/osprey.js`.
+Press **B** (or the Blueprint button) to pose the aircraft at the origin and view it with an orthographic camera
+against a scaled reference drawing. Use it to check proportions while editing a model.
 
 - Model display: shaded, silhouette or wireframe; drawing opacity slider.
-- Cursor readout gives model coordinates in metres, matching the numbers in the `FUS` table and part positions.
+- Cursor readout gives model coordinates in metres.
 - Per-view alignment sliders (offset and scale) are saved in local storage; "Copy calibration" puts them on the clipboard.
-- Drawing scale: 15.95 drawing units per metre, from the rotor diameter (11.6 m) in the side view and the
-  width across rotors (25.8 m) in the top view. Side and top views are anchored at the nose tip and ground line.
 
-For precise readings, `npm run dev` and open `/tools/measure.html?v=sideVtol` (also `sideApl`, `topApl`,
-`frontVtol`, `frontApl`; add `&k=6` to zoom). It draws the view enlarged with a grid in model metres.
-This page is a development aid only and is not part of the production build.
+For precise readings, `npm run dev` and open `/tools/measure.html?a=osprey&v=sideVtol` (also `sideApl`, `topApl`,
+`frontVtol`, `frontApl`) or `/tools/measure.html?a=f14&v=top` (also `side`, `front`); add `&k=6` to zoom. It draws
+the view enlarged with a grid in model metres. This page is a development aid only and is not part of the production build.
 
-The model's geometry (fuselage stations, wing, nacelles, sponsons, tail and gear) was measured this way.
-The drawing omits extended gear, so its ground line is treated as the model's 0.2 m belly line.
-
-The reference drawing is ["Bell Boeing MV-22 Osprey line drawing"](https://commons.wikimedia.org/wiki/File:Bell_Boeing_MV-22_Osprey_line_drawing.svg)
+**Osprey:** six views (side, front and top, each in VTOL and airplane mode). Drawing scale 15.95 units per metre, from
+the rotor diameter (11.6 m) and the width across rotors (25.8 m). The drawing omits extended gear, so its ground line
+is treated as the model's 0.2 m belly line. Reference drawing: ["Bell Boeing MV-22 Osprey line drawing"](https://commons.wikimedia.org/wiki/File:Bell_Boeing_MV-22_Osprey_line_drawing.svg)
 by Jetijones, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons.
-The file in `public/blueprints/` is unmodified; the demo shows cropped, tinted regions of it and credits it
-in the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
+
+**F-14:** four views (top with the wings at 20° and at 68°, side, front). Drawing scale 13.0 px per metre from the length
+(19.1 m) and spread span (19.54 m); the front view is drawn at 12.4 px per metre. The top view's dashed swept-wing outline
+was used to place the wing pivots (x −1.83 m, z ±2.28 m). Reference drawing: ["Grumman F-14 Tomcat"](https://commons.wikimedia.org/wiki/File:Grumman_F-14_Tomcat.png)
+three-view, US Army, public domain, via Wikimedia Commons.
+
+The files in `public/blueprints/` are unmodified; the demo shows cropped, tinted regions of them and credits them in
+the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
 
 ## Structure
 
-- `src/osprey.js`: procedural aircraft model (lofted fuselage, aerofoil wing, tilting nacelles, proprotors, gear, ramp)
-- `src/timeline.js`: flight profile, phase text, conversion corridor
-- `src/world.js`: sky, procedural terrain shader, airbase, trees, clouds, rotor-wash dust
-- `src/blueprint.js`: reference-drawing overlay
-- `src/ui.js`, `src/audio.js`, `src/main.js`: instruments, sound, cameras and render loop
+- `src/main.js`: picks the aircraft from the URL and starts the player
+- `src/aircraft/index.js`: registry of flight models (add a new aircraft here)
+- `src/core/`: shared player (`app.js`: render loop, cameras, keys), page chrome (`shell.js`), blueprint overlay,
+  sky and lights, modelling helpers (lofts, aerofoils, arrows, callouts) and maths
+- `src/aircraft/osprey/`: model, timeline, airbase world, nacelle dial and conversion corridor, rotor sound
+- `src/aircraft/f14/`: model, timeline, carrier and ocean world, sweep dial and schedule chart, jet sound
+
+Each package's `index.js` exports the contract documented at the top of `src/core/app.js`.
 
 Dependencies: three (MIT), vite (MIT).
