@@ -14,7 +14,7 @@ const NOSE_X = 8.92; // model nose tip
 const GROUND = 0.2;
 
 const BLUEPRINT = {
-  sheet: { url: '/blueprints/mv22-line-drawing.svg', w: 762, h: 854 },
+  sheet: { url: 'blueprints/mv22-line-drawing.svg', w: 762, h: 854 },
   unitsPerM: 15.95,
   storageKey: 'osprey-blueprint-calibration',
   credit: 'Reference drawing: <a href="https://commons.wikimedia.org/wiki/File:Bell_Boeing_MV-22_Osprey_line_drawing.svg" target="_blank" rel="noopener">“Bell Boeing MV-22 Osprey line drawing”</a> by Jetijones, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, via Wikimedia Commons. Cropped, tinted and scaled for display.',

@@ -12,7 +12,7 @@ import { createAudio } from './audio.js';
 // is drawn slightly smaller (12.4 px per metre). The drawing has no gear, so the side view is anchored
 // at the nose tip, 1.185 m above the ground in the model.
 const BLUEPRINT = {
-  sheet: { url: '/blueprints/f14-three-view.png', w: 574, h: 385 },
+  sheet: { url: 'blueprints/f14-three-view.png', w: 574, h: 385 },
   unitsPerM: 13.0,
   storageKey: 'f14-blueprint-calibration',
   credit: 'Reference drawing: <a href="https://commons.wikimedia.org/wiki/File:Grumman_F-14_Tomcat.png" target="_blank" rel="noopener">“Grumman F-14 Tomcat”</a> three-view, US Army, public domain, via Wikimedia Commons. Cropped, tinted and scaled for display.',
