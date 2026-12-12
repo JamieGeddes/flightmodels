@@ -111,7 +111,10 @@ export function createWorld(renderer, scene, aircraft) {
   const scenery = scene.children.filter((o) => !existing.has(o) && !o.isLight);
   const envI = scene.environmentIntensity;
   const fog = scene.fog, fogLow = fog.color.clone(), fogHigh = new THREE.Color(0xc4d2de);
-  ocean.mesh.scale.set(14, 1, 14); // 1,260 km across, out to the horizon from 60,000 ft
+  // The shared ocean is a single quad. Stretched to the horizon, its two huge triangles lose so much depth
+  // precision that slivers of sea flicker through the land, so give it a fine grid and only grow it with height.
+  ocean.mesh.geometry.dispose();
+  ocean.mesh.geometry = new THREE.PlaneGeometry(90000, 90000, 96, 96).rotateX(-Math.PI / 2);
   const u = env.sky.material.uniforms;
   const sky0 = { rayleigh: u.rayleigh.value, turbidity: u.turbidity.value };
 
@@ -125,6 +128,8 @@ export function createWorld(renderer, scene, aircraft) {
       env.sky.position.copy(cg);                       // the sky box travels with the aircraft up to 60,000 ft
       ocean.update(cg, time, FAR, { x: FAR, z: 0 });
       ocean.mesh.position.y = -1.5;                   // keep the sea clearly below the land and runway
+      const span = Math.min(14, Math.max(1, cg.y / 1300)); // 90 km across near the ground, 1,260 km (to the horizon) at 60,000 ft
+      ocean.mesh.scale.set(span, 1, span);
       clouds.update(cg);
       if (st.shift !== lastShift) { puffs.clear(); lastShift = st.shift; }
 
