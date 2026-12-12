@@ -304,3 +304,25 @@ body.menu-mode .brand, body.menu-mode .panel, body.menu-mode .legend, body.menu-
 .split span { display: block; padding: 5px 6px; font: 600 9.5px var(--mono); letter-spacing: 0.03em; color: #0b0f13; }
 .s-inlet { background: #b48cff; } .s-engine { background: #5fd4e6; } .s-ejector { background: #f06bd0; }
 #spikeChart { display: block; margin-top: 6px; }
+
+/* F-35B propulsion instruments */
+.mode[data-mode='CTOL'] { color: #c9d3da; background: rgba(255, 255, 255, 0.12); }
+.mode[data-mode='CONVERTING'] { color: #04171a; background: var(--cyan); }
+.mode[data-mode='STOVL'], .mode[data-mode='JET-BORNE'] { color: #1b1203; background: var(--amber); }
+.mode[data-mode='HOVER'] { color: #fff; background: #7b6cf6; }
+.stovl-wrap .dial-val { top: 2px; bottom: auto; right: 4px; }
+#stovlDial { width: 100%; height: auto; display: block; overflow: visible; }
+.dial-canopy { fill: rgba(181, 154, 92, 0.6); }
+.dial-shaft { stroke: rgba(11, 15, 19, 0.55); stroke-width: 2; stroke-dasharray: 3 2; }
+.dial-clutch { fill: #0b0f13; stroke: rgba(11, 15, 19, 0.6); transition: fill 0.2s; }
+.dial-clutch.mid { fill: var(--cyan); }
+.dial-clutch.on { fill: var(--amber); }
+.dial-fan { fill: #0b0f13; }
+.dial-fan.on { fill: var(--cyan); }
+.dial-door { stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.dial-door.thin { stroke-width: 2; }
+.dial-nozzle { fill: none; stroke: #ff6fa8; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+.dial-jet { fill: none; stroke: rgba(255, 111, 168, 0.7); stroke-width: 2; stroke-dasharray: 4 3; }
+.dial-jet.fan { stroke: rgba(95, 212, 230, 0.75); }
+.dial-track.thin, .dial-prog.thin { stroke-width: 3; }
+#thrustBars, #nozChart { display: block; margin-top: 6px; }

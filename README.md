@@ -13,6 +13,7 @@ Interactive real-time 3D explainers (Three.js), one per aircraft. The main menu 
 | Space Shuttle | `shuttle` | Unpowered re-entry from Mach 25 to wheels stop: plasma, roll reversals, the heading alignment cone and a drag-chute rollout |
 | SpaceShipTwo | `ss2` | Air-launched rocket plane: carrier climb, boost to about 87 km, feathered re-entry, glide home |
 | SR-71 Blackbird | `sr71` | Mach 3.2 inlets: moving spikes, bypass and suck-in doors, TEB start, refuelling from a tanker, the dipsy doodle and an optional inlet unstart |
+| F-35B Lightning II | `f35b` | Short take-off off a ski-jump on a shaft-driven lift fan and swivelling nozzle, conversion, circuit, hover alongside the ship and vertical landing |
 
 ```sh
 npm install
@@ -112,6 +113,22 @@ Pushes to `main` build and deploy the site to GitHub Pages (`.github/workflows/p
     <td>SR-71: Mach 3.2 cruise with force arrows (F); most of the thrust now comes from the inlet and ejector</td>
     <td>Blueprint overlay: the SR-71 model against the US Air Force three-view (B)</td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/f35b-skijump.jpg" alt="F-35B leaving the top of the ski-jump with lift fan, rear nozzle, roll post, wing lift and weight arrows"></td>
+    <td><img src="docs/screenshots/f35b-hover.jpg" alt="F-35B hovering beside the ship with the nozzle pointing down and the thrust split shown in the instruments"></td>
+  </tr>
+  <tr>
+    <td>F-35B: off the ski-jump with force arrows (F): fan, nozzle and roll posts carry over half the weight</td>
+    <td>F-35B: jet-borne hover alongside, nozzle at 90°, before sliding across to the landing spot</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/f35b-stovl.jpg" alt="F-35B on deck in STOVL mode with its doors open and callouts naming the lift fan, driveshaft and clutch, engine and swivel module"></td>
+    <td><img src="docs/screenshots/f35b-blueprint.jpg" alt="Blueprint overlay comparing the F-35B model's side view, doors open and nozzle down, with the reference side view"></td>
+  </tr>
+  <tr>
+    <td>F-35B: STOVL mode selected on deck, with labels (L) and the see-through engine, driveshaft and clutch</td>
+    <td>Blueprint overlay: the F-35B, doors open and nozzle down, against its reference side view</td>
+  </tr>
 </table>
 
 ## Controls
@@ -122,7 +139,7 @@ Pushes to `main` build and deploy the site to GitHub Pages (`.github/workflows/p
 | ← / → | Seek 5 s |
 | R | Restart |
 | 1 / 2 / 3 | Cinematic / chase / orbit camera (dragging the view also switches to orbit) |
-| L | Labelled callouts (Osprey: wing cross-shaft; F-14: sweep range fans and pivots; Concorde: trim tanks filling and emptying; Shuttle: thermal protection and control surfaces; SR-71: the inlets' conical and normal shocks) |
+| L | Labelled callouts (Osprey: wing cross-shaft; F-14: sweep range fans and pivots; Concorde: trim tanks filling and emptying; Shuttle: thermal protection and control surfaces; SR-71: the inlets' conical and normal shocks; F-35B: a see-through engine, driveshaft, clutch and roll-post ducts) |
 | F | Force arrows |
 | M | Synthesised sound (engines; for the Shuttle, air rush, plasma crackle, RCS jets and the double sonic boom; for the SR-71, the start carts and the bang of an unstart) |
 | B / Esc | Blueprint overlay: compare the model with a reference drawing |
@@ -283,6 +300,39 @@ schedules (the tertiary doors close somewhere between Mach 1.2 and 1.5); the aft
 schedule, the thrust split below Mach 2.2, the take-off fuel load and the refuelling and climb timings are
 illustrative.
 
+## F-35B Lightning II: short take-off, vertical landing
+
+A sortie from a ski-jump ship, in about four minutes:
+
+1. Parked at the take-off spot with every door shut, canopy down, engine start
+2. STOVL mode selected: the lift-fan door, auxiliary inlet, the fan's lower doors and the roll-post doors open; the
+   clutch couples the lift fan to the engine through its driveshaft and the fan spins up; the nozzle cycles down and back
+3. Short take-off: a 150 m run at full power to a 12° ski-jump, leaving the bow at about 95 kt airspeed (25 kt of it
+   wind over the deck). The nozzle swivels down on the ramp and fan, nozzle and roll posts carry over half the weight
+4. Conversion: the nozzle returns to straight aft as the wing takes over, the clutch lets go at about 185 kt, the fan
+   winds down and the doors close; gear up
+5. A left-hand circuit at 1,000 ft on the ship's port side (time-lapse up to 6×), descending to 500 ft
+6. Conversion back to jet-borne flight below 250 kt and a decelerating approach parallel to the ship off its port
+   side; the nozzle follows airspeed down to 90°, briefly to 95° to slow down
+7. Hover alongside at about 60 ft above the deck, matching the ship's speed, a sideways slide over the landing spot
+   and a vertical landing at about 2 m/s; then the fan is declutched, the doors close, the nozzle returns to straight
+   aft and the engine shuts down
+
+The instruments show a side view with the nozzle angle, the doors, the fan and the clutch; a thrust split for the fan,
+the nozzle and each roll post against the aircraft's weight; and the flight plotted as nozzle angle against airspeed,
+in the style of the Osprey's conversion corridor. With force arrows (F) each lift source gets its own arrow, and the
+wing lift fades as the jet slows. The roll posts trade thrust between them to hold the wings level in the hover.
+
+The ship is the shared carrier with its ski-jump deck (`createCarrier({ skiJump: true })`): a bow ramp, a take-off
+line and four vertical-landing spots down the port side, with no catapults, wires or landing lens. It is generic,
+not a model of a particular ship.
+
+Figures are approximate and from public sources. The lift fan (50 in, two counter-rotating stages, over
+20,000 lbf), the three-bearing swivel module (95° in 2.5 s, 18,000 lbf) and the roll posts (1,950 lbf each) are
+Rolls-Royce's published LiftSystem figures; length 15.6 m, span 10.7 m and first flight (2008) are from Wikipedia.
+The 12° ramp, the take-off run, the nozzle schedule and corridor, the clutch speeds and the weight (about 17.5 t) are
+representative, not taken from a flight manual.
+
 ## Blueprint overlay
 
 Press **B** (or the Blueprint button) to pose the aircraft at the origin and view it with an orthographic camera
@@ -330,6 +380,14 @@ front view. The drawing's ground lines disagree with the published 5.64 m height
 nose probe's tip and the front view at the belly. Reference drawing: ["Lockheed SR-71A 3view"](https://commons.wikimedia.org/wiki/File:Lockheed_SR-71A_3view.png),
 United States Air Force, public domain, via Wikimedia Commons.
 
+**F-35B:** four views (side, side with the doors open and the nozzle down, top, front), one 3000 × 2400 render per view,
+all at 178.6 px per metre from the length (15.6 m) and the span (10.7 m). The renders have no gear, so their belly line
+is treated as 0.89 m above the ground, which gives the published 4.36 m height to the fin tips. The fuselage, wing and
+tail outlines were measured from them. Reference drawings: ["F-35B Side"](https://commons.wikimedia.org/wiki/File:F-35B_Side.jpg),
+["F-35B Top"](https://commons.wikimedia.org/wiki/File:F-35B_Top.jpg) and ["F-35B Front"](https://commons.wikimedia.org/wiki/File:F-35B_Front.jpg),
+F-35 Joint Strike Fighter Program Office, public domain, via Wikimedia Commons. A blueprint view may now name its own
+image (`sheet`), for references like these that come one image per view.
+
 The other files in `public/blueprints/` are unmodified; the demo shows cropped, tinted regions of them and credits them in
 the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
 
@@ -342,7 +400,8 @@ the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
   sky and lights, airport, modelling helpers (lofts, aerofoils, arrows, callouts) and maths
 - `src/core/ocean.js`: open sea that follows the camera, with foam wakes for any list of ships (or none)
 - `src/core/carrier.js`: aircraft carrier and escort, with its deck layout (deck height, catapult, blast deflector,
-  angled deck, arresting wires)
+  angled deck, arresting wires), or with `skiJump: true` a bow ramp and vertical-landing spots instead
+- `src/core/puffs.js`: soft particles for steam, smoke, spray and jet-blast haze
 - `src/core/airport.js`: a generic coastal airport (runway, taxiways, apron, terminal, tower) and its layout, for any
   model that needs one
 - `src/aircraft/osprey/`: model, timeline, airbase world, nacelle dial and conversion corridor, rotor sound
@@ -355,6 +414,8 @@ the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
 - `src/aircraft/sr71/`: model (translating spikes, bypass, suck-in and tertiary doors, ejector, shocks, start carts,
   drag chute), timeline with the optional unstart, world (tanker with flying boom, airport at both ends), inlet
   cross-section and spike schedule, J58 and start-cart sound
+- `src/aircraft/f35b/`: model (lift fan and its doors, three-bearing swivel module, roll posts), timeline, world (ski-jump
+  ship at sea, jet-blast spray and haze), propulsion side view, thrust split and nozzle chart, engine and lift-fan sound
 
 Each package's `index.js` exports the contract documented at the top of `src/core/app.js`.
 

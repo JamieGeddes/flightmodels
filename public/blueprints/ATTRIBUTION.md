@@ -66,3 +66,17 @@ time), scaled and tinted, as a reference overlay.
 
 The file is unmodified. The demo displays cropped regions of it (one view at a
 time), scaled and tinted, as a reference overlay.
+
+`f35b-side.jpg`, `f35b-top.jpg`, `f35b-front.jpg`
+
+- Title: F-35B Side, F-35B Top, F-35B Front (orthographic renders of the F-35B)
+- Author: F-35 Joint Strike Fighter Program Office (www.jsf.mil, media kit 7763)
+- Source: https://commons.wikimedia.org/wiki/File:F-35B_Side.jpg,
+  https://commons.wikimedia.org/wiki/File:F-35B_Top.jpg,
+  https://commons.wikimedia.org/wiki/File:F-35B_Front.jpg
+- Licence: Public domain (work of the US federal government, Department of
+  Defense); the source asks for an image credit, which is given here and in the
+  blueprint panel
+
+The files are unmodified. The demo displays cropped regions of them (one view
+at a time), scaled and tinted, as a reference overlay.

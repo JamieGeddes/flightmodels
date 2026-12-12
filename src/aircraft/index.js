@@ -60,4 +60,13 @@ export const AIRCRAFT = [
     image: 'menu/sr71.jpg',
     load: () => import('./sr71/index.js'),
   },
+  {
+    id: 'f35b',
+    name: 'F-35B Lightning II',
+    short: 'STOVL',
+    blurb: 'Leaps off a ski-jump on a shaft-driven lift fan and swivelling nozzle, then hovers alongside the ship and lands vertically.',
+    facts: [['First flight', '2008'], ['Lift fan', '1.27 m'], ['Hover thrust', '≈ 41,900 lbf']],
+    image: 'menu/f35b.jpg',
+    load: () => import('./f35b/index.js'),
+  },
 ];
