@@ -57,6 +57,16 @@ removed; the visible line drawing is unchanged. This modified file is likewise
 licensed CC BY-SA 3.0. The demo displays cropped regions of it (one view at a
 time), scaled and tinted, as a reference overlay.
 
+`sr71-three-view.png`
+
+- Title: Lockheed SR-71A 3view (top, front and side views)
+- Author: United States Air Force
+- Source: https://commons.wikimedia.org/wiki/File:Lockheed_SR-71A_3view.png
+- Licence: Public domain (work of the US federal government, US Air Force)
+
+The file is unmodified. The demo displays cropped regions of it (one view at a
+time), scaled and tinted, as a reference overlay.
+
 `f35b-side.jpg`, `f35b-top.jpg`, `f35b-front.jpg`
 
 - Title: F-35B Side, F-35B Top, F-35B Front (orthographic renders of the F-35B)

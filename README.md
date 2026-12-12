@@ -12,6 +12,7 @@ Interactive real-time 3D explainers (Three.js), one per aircraft. The main menu 
 | Concorde | `concorde` | Supersonic airliner: droop nose and visor, reheat, variable intakes, nozzle buckets and fuel-transfer trim, gate to gate across an ocean |
 | Space Shuttle | `shuttle` | Unpowered re-entry from Mach 25 to wheels stop: plasma, roll reversals, the heading alignment cone and a drag-chute rollout |
 | SpaceShipTwo | `ss2` | Air-launched rocket plane: carrier climb, boost to about 87 km, feathered re-entry, glide home |
+| SR-71 Blackbird | `sr71` | Mach 3.2 inlets: moving spikes, bypass and suck-in doors, TEB start, refuelling from a tanker, the dipsy doodle and an optional inlet unstart |
 | F-35B Lightning II | `f35b` | Short take-off off a ski-jump on a shaft-driven lift fan and swivelling nozzle, conversion, circuit, hover alongside the ship and vertical landing |
 
 ```sh
@@ -97,6 +98,22 @@ Pushes to `main` build and deploy the site to GitHub Pages (`.github/workflows/p
     <td>Blueprint overlay: the SpaceShipTwo model against its reference drawing</td>
   </tr>
   <tr>
+    <td><img src="docs/screenshots/sr71-refuel.jpg" alt="SR-71 Blackbird taking on fuel from a tanker's flying boom at 25,000 ft"></td>
+    <td><img src="docs/screenshots/sr71-inlets.jpg" alt="SR-71 Blackbird accelerating through Mach 2.6 with labelled callouts and the inlet cross-section showing the spike moved aft"></td>
+  </tr>
+  <tr>
+    <td>SR-71: refuelling from the tanker straight after take-off</td>
+    <td>SR-71: accelerating at Mach 2.6 with labels (L); the inlet diagram shows the spike 16 in aft and the normal shock swallowed</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/sr71-forces.jpg" alt="SR-71 Blackbird cruising at Mach 3.2 with thrust arrows split into engine, inlet and ejector shares"></td>
+    <td><img src="docs/screenshots/sr71-blueprint.jpg" alt="Blueprint overlay comparing the SR-71 model's top view with the US Air Force three-view drawing"></td>
+  </tr>
+  <tr>
+    <td>SR-71: Mach 3.2 cruise with force arrows (F); most of the thrust now comes from the inlet and ejector</td>
+    <td>Blueprint overlay: the SR-71 model against the US Air Force three-view (B)</td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/f35b-skijump.jpg" alt="F-35B leaving the top of the ski-jump with lift fan, rear nozzle, roll post, wing lift and weight arrows"></td>
     <td><img src="docs/screenshots/f35b-hover.jpg" alt="F-35B hovering beside the ship with the nozzle pointing down and the thrust split shown in the instruments"></td>
   </tr>
@@ -122,12 +139,13 @@ Pushes to `main` build and deploy the site to GitHub Pages (`.github/workflows/p
 | ← / → | Seek 5 s |
 | R | Restart |
 | 1 / 2 / 3 | Cinematic / chase / orbit camera (dragging the view also switches to orbit) |
-| L | Labelled callouts (Osprey: wing cross-shaft; F-14: sweep range fans and pivots; Concorde: trim tanks filling and emptying; Shuttle: thermal protection and control surfaces; F-35B: a see-through engine, driveshaft, clutch and roll-post ducts) |
+| L | Labelled callouts (Osprey: wing cross-shaft; F-14: sweep range fans and pivots; Concorde: trim tanks filling and emptying; Shuttle: thermal protection and control surfaces; SR-71: the inlets' conical and normal shocks; F-35B: a see-through engine, driveshaft, clutch and roll-post ducts) |
 | F | Force arrows |
-| M | Synthesised sound (engines; for the Shuttle, air rush, plasma crackle, RCS jets and the double sonic boom) |
+| M | Synthesised sound (engines; for the Shuttle, air rush, plasma crackle, RCS jets and the double sonic boom; for the SR-71, the start carts and the bang of an unstart) |
 | B / Esc | Blueprint overlay: compare the model with a reference drawing |
 | S | Osprey: blade-fold and wing-stow sequence (when parked with rotors stopped) |
 | W, ↑ / ↓ | F-14: toggle manual wing sweep, and sweep back / forward by hand |
+| U | SR-71: unstart the port inlet (above about Mach 2.5, in the acceleration and cruise) |
 
 Click or drag the timeline to scrub; every state is a pure function of time.
 
@@ -238,6 +256,50 @@ during the feathered descent, markers show the centre of gravity and the centre 
 tail acts downstream of the centre of gravity, so the ship weathervanes into its belly-first attitude without
 active control.
 
+## SR-71 Blackbird: inlets for Mach 3.2
+
+A complete sortie, apron to runway, of a little over two hours in under eight minutes. The explainer is about the
+inlets: at Mach 3.2 the J58 engine itself makes less than a fifth of the thrust.
+
+1. Engine start: a start cart (two V8 car engines on one shaft) spins each J58 in turn and a shot of triethylborane
+   (TEB) lights the JP-7 with a green flash; fuel drips from the tanks, which only seal once the airframe is hot
+2. Taxi and take-off in maximum afterburner (lit with TEB) with a partial fuel load, unstick at about 210 kt after some
+   1,400 m; the forward bypass doors, open with the gear down, close as it retracts
+3. Rendezvous with a tanker at 25,000 ft and refuel to some 80,000 lb; minimum afterburner as the SR-71 grows heavy,
+   and the pair descend together towards the end
+4. Climb to about 34,000 ft, then the "dipsy doodle": a shallow dive through Mach 1, before climbing away at a constant
+   equivalent airspeed (450 kt here)
+5. Acceleration to Mach 3.2: the spikes unlock at Mach 1.6 and move aft, 26 in in all; the inlets start (the normal
+   shock is swallowed) around Mach 1.7; forward bypass doors open from Mach 1.4 and modulate above Mach 2.2; the
+   ejector flaps open fully by Mach 2.4 (time-lapse up to 20×)
+6. Cruise-climb at Mach 3.2 from about 70,000 to 82,000 ft, in afterburner throughout (time-lapse up to 120×);
+   compressor inlet air at about 400 °C
+7. Deceleration and descent: spikes forward with falling Mach, bypass doors open to keep the inlets started
+8. Approach at about 175 kt on a 3° glideslope, touchdown at about 170 kt at a second base, drag chute, jettisoned
+   on the runway
+
+The instruments show a live cross-section of the port inlet (spike position, the conical shock off the spike tip, the
+normal shock ahead of the lip or swallowed behind the throat, and the forward bypass, aft bypass and suck-in doors),
+the spike position against Mach with its schedule, and a bar showing how the thrust splits between the inlet, the
+engine and the ejector. With force arrows on (F) each nacelle has three thrust arrows in those shares.
+
+**Unstart** (U, or the Unstart button, above about Mach 2.5): the normal shock is expelled from the port inlet and
+the aircraft yaws towards it; both spikes go forward and both forward bypass doors open (the good inlet is unstarted
+on purpose to stop the yaw), the port afterburner blows out, then both inlets restart and the afterburner relights.
+It plays over nine seconds of demo time from the moment you trigger it, so inside a time-lapse it covers more flight.
+
+The tanker is a generic four-engined jet with a flying boom, in plain grey; it is placed relative to the receptacle on
+the SR-71's spine, and its boom flies to the receptacle as the gap closes. Both ends of the flight use the shared
+airport (`src/core/airport.js`), with a floating-origin switch at cruise altitude, as in the Concorde sortie.
+
+Figures are approximate and drawn from public sources (Wikipedia's SR-71 and J58 articles and Peter Law's 2013 AEHS
+paper on the SR-71 propulsion system): length 32.74 m, span 16.94 m, height 5.64 m, first flight 22 December 1964,
+two Pratt & Whitney J58 engines, spike travel 26 in, thrust split at Mach 2.2 (inlet 13%, engine 73%, ejector 14%) and
+above Mach 3 (inlet 54%, engine 17.6%, ejector 28.4%), maximum fuel about 80,000 lb. Sources differ on some door
+schedules (the tertiary doors close somewhere between Mach 1.2 and 1.5); the aft bypass door steps, the suck-in door
+schedule, the thrust split below Mach 2.2, the take-off fuel load and the refuelling and climb timings are
+illustrative.
+
 ## F-35B Lightning II: short take-off, vertical landing
 
 A sortie from a ski-jump ship, in about four minutes:
@@ -282,8 +344,8 @@ against a scaled reference drawing. Use it to check proportions while editing a 
 
 For precise readings, `npm run dev` and open `/tools/measure.html?a=osprey&v=sideVtol` (also `sideApl`, `topApl`,
 `frontVtol`, `frontApl`), `/tools/measure.html?a=f14&v=top` (also `side`, `front`),
-`/tools/measure.html?a=concorde&v=side` (also `sideDroop`, `top`, `front`) or `/tools/measure.html?a=shuttle&v=top`
-(also `side`; try `&k=1`); add `&k=6` to zoom. It draws
+`/tools/measure.html?a=concorde&v=side` (also `sideDroop`, `top`, `front`), `/tools/measure.html?a=shuttle&v=top`
+(also `side`; try `&k=1`) or `/tools/measure.html?a=sr71&v=top` (also `side`, `front`); add `&k=6` to zoom. It draws
 the view enlarged with a grid in model metres. This page is a development aid only and is not part of the production build.
 
 **Osprey:** six views (side, front and top, each in VTOL and airplane mode). Drawing scale 15.95 units per metre, from
@@ -311,6 +373,12 @@ the top view (18.3 m from the nose to the boom tips), 37.6 in the side view and 
 2.28 m cabin). Reference drawing: ["SS2 Orthos"](https://commons.wikimedia.org/wiki/File:SS2_Orthos.svg) three-view by
 Iac74205, licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons. Its hidden
 traced-over raster layer has been removed; the line drawing itself is unchanged.
+
+**SR-71:** three views (top, side, front). Drawing scale 46.9 px per metre in the top view, from the length (32.74 m,
+nose probe to tail cone), which also gives the 16.94 m span; 46.64 px per metre in the side view and about 69.2 in the
+front view. The drawing's ground lines disagree with the published 5.64 m height, so the side view is anchored at the
+nose probe's tip and the front view at the belly. Reference drawing: ["Lockheed SR-71A 3view"](https://commons.wikimedia.org/wiki/File:Lockheed_SR-71A_3view.png),
+United States Air Force, public domain, via Wikimedia Commons.
 
 **F-35B:** four views (side, side with the doors open and the nozzle down, top, front), one 3000 × 2400 render per view,
 all at 178.6 px per metre from the length (15.6 m) and the span (10.7 m). The renders have no gear, so their belly line
@@ -343,6 +411,9 @@ the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
   runway under the high-altitude sky), attitude display, entry corridor and ground track, air and boom sound
 - `src/aircraft/ss2/`: spaceplane and carrier models (`model.js`, `wk2.js`), timeline with the integrated boost and
   re-entry, desert spaceport world with a smoke trail, feather dial and flight-profile chart, rocket and jet sound
+- `src/aircraft/sr71/`: model (translating spikes, bypass, suck-in and tertiary doors, ejector, shocks, start carts,
+  drag chute), timeline with the optional unstart, world (tanker with flying boom, airport at both ends), inlet
+  cross-section and spike schedule, J58 and start-cart sound
 - `src/aircraft/f35b/`: model (lift fan and its doors, three-bearing swivel module, roll posts), timeline, world (ski-jump
   ship at sea, jet-blast spray and haze), propulsion side view, thrust split and nozzle chart, engine and lift-fan sound
 

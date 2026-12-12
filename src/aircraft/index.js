@@ -52,6 +52,15 @@ export const AIRCRAFT = [
     load: () => import('./ss2/index.js'),
   },
   {
+    id: 'sr71',
+    name: 'SR-71 Blackbird',
+    short: 'Mach 3 inlets',
+    blurb: 'Refuels straight after take-off, dives through Mach 1, then slides its inlet spikes aft to cruise at Mach 3.2.',
+    facts: [['First flight', '1964'], ['Spike travel', '26 in'], ['Cruise', 'Mach 3.2']],
+    image: 'menu/sr71.jpg',
+    load: () => import('./sr71/index.js'),
+  },
+  {
     id: 'f35b',
     name: 'F-35B Lightning II',
     short: 'STOVL',
