@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { rng, smooth } from '../../core/math.js';
 import { canvasTex } from '../../core/geometry.js';
 import { createSkyAndLights } from '../../core/environment.js';
-import { createOcean } from './ocean.js';
-import { createCarrier } from './carrier.js';
-import { CAT, DECK, SHIP_SPEED, WOD } from './timeline.js';
+import { createOcean } from '../../core/ocean.js';
+import { createCarrier, CAT, DECK, HULL, ESCORT } from '../../core/carrier.js';
+import { SHIP_SPEED, WOD, TARGET_WIRE } from './timeline.js';
 
 const AIR_DRIFT = SHIP_SPEED - WOD; // the air moves along world X at this speed (a 10 kt natural wind)
 
@@ -95,7 +95,7 @@ export function createWorld(renderer, scene, aircraft) {
   });
   scene.fog = new THREE.FogExp2(0xa9bfd0, 0.000055);
 
-  const ocean = createOcean(scene);
+  const ocean = createOcean(scene, { ships: [HULL, { ...ESCORT, wakeScale: 0.6 }] });
   const carrier = createCarrier();
   scene.add(carrier.root);
   buildClouds(scene);
@@ -110,14 +110,13 @@ export function createWorld(renderer, scene, aircraft) {
     sunDir: env.sunDir, carrier,
     update(cg, st, dt, time) {
       env.follow(cg, 400);
-      const escort = { x: st.shipX + carrier.ESCORT.x, z: carrier.ESCORT.z };
-      ocean.update(cg, time, st.shipX, escort);
+      ocean.update(cg, time, [{ x: st.shipX, z: 0 }, { x: st.shipX + ESCORT.x, z: ESCORT.z }]);
 
       // hook tip in the ship frame, for the arresting wire
       aircraft.root.updateMatrixWorld(true);
       aircraft.hookTipWorld(hook);
-      const hookShip = st.wire > 0 ? { x: hook.x - st.shipX, z: hook.z } : null;
-      carrier.update(st, time, hookShip);
+      const wire = st.wire > 0 ? { index: TARGET_WIRE, pull: st.wire, hook: { x: hook.x - st.shipX, z: hook.z } } : null;
+      carrier.update({ x: st.shipX, jbd: st.jbd, shuttle: st.shuttle, wire }, time);
 
       // catapult steam: a burst along the track during the stroke, and wisps while waiting
       const rate = dt > 0 ? (st.steam * 900 + (st.tau > 14 && st.tau < 26.2 ? 10 : 0)) : 0;

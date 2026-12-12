@@ -116,8 +116,11 @@ the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
   picture in `public/menu/`; without one the card gets a drawn placeholder)
 - `src/core/`: main menu (`menu.js`), shared player (`app.js`: render loop, cameras, keys), page chrome (`shell.js`), blueprint overlay,
   sky and lights, modelling helpers (lofts, aerofoils, arrows, callouts) and maths
+- `src/core/ocean.js`: open sea that follows the camera, with foam wakes for any list of ships (or none)
+- `src/core/carrier.js`: aircraft carrier and escort, with its deck layout (deck height, catapult, blast deflector,
+  angled deck, arresting wires)
 - `src/aircraft/osprey/`: model, timeline, airbase world, nacelle dial and conversion corridor, rotor sound
-- `src/aircraft/f14/`: model, timeline, carrier and ocean world, sweep dial and schedule chart, jet sound
+- `src/aircraft/f14/`: model, timeline, world (carrier at sea, steam and tyre smoke), sweep dial and schedule chart, jet sound
 
 Each package's `index.js` exports the contract documented at the top of `src/core/app.js`.
 

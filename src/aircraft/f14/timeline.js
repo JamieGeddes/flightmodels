@@ -1,4 +1,5 @@
 import { DEG, clamp01, smooth, smoother, lerp, monotone, interp } from '../../core/math.js';
+import { DECK, CAT, ANGLED, WIRES } from '../../core/carrier.js';
 
 // Every quantity is a pure function of time, so the timeline can be scrubbed freely.
 // Positions are worked out in the carrier's frame (x towards the bow, z to starboard,
@@ -10,15 +11,10 @@ const G = 9.81;
 export const KT = 1.943844, FT = 3.28084;
 export const SHIP_SPEED = 7.7;     // m/s (15 kt) through the water
 export const WOD = 12.86;          // wind over the deck, m/s (25 kt), blowing straight down the deck
-export const DECK = 19.5;          // flight deck height above the waterline, m
 
-// Deck layout (ship frame, metres)
-export const CAT = { z: 9, start: 62, end: 156 };          // bow catapult 1: shuttle track along x
+// The deck layout (DECK, CAT, ANGLED, WIRES) comes from the carrier.
 export const NOSE_GEAR_X = 4.72;                          // model x of the nose gear (launch bar)
-export const JBD = { x: 44, z: 9, len: 5, width: 11 };   // jet blast deflector hinge line
-export const ANGLED = { x0: -160, z0: 3, psi: 9 * DEG };  // landing-area centreline, 9° to port
-export const WIRES = [50, 62, 74, 86];                    // cross-deck pendants, distance along the landing axis
-const TARGET_WIRE = 2;                                    // index of the 3-wire
+export const TARGET_WIRE = 2;                             // index of the 3-wire
 
 // Approximate CADC wing-sweep schedule (sweep vs Mach, low-to-medium altitude).
 export const SCHEDULE = { mach: [0, 0.4, 0.6, 0.7, 0.8, 0.9, 1.0, 2.4], sweep: [20, 20, 25, 32, 45, 60, 68, 68] };

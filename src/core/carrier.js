@@ -1,10 +1,20 @@
 import * as THREE from 'three';
-import { DEG, rng } from '../../core/math.js';
-import { loft, canvasTex, glowTexture, makeLight } from '../../core/geometry.js';
-import { DECK, CAT, JBD, ANGLED, WIRES } from './timeline.js';
+import { DEG, rng } from './math.js';
+import { loft, canvasTex, glowTexture, makeLight } from './geometry.js';
 
 // A generic nuclear-carrier-sized ship, modelled in its own frame: x towards the bow,
 // z to starboard, y up from the waterline. About 333 m long with a 9° angled deck.
+
+// Deck layout (ship frame, metres)
+export const DECK = 19.5;                                 // flight deck height above the waterline
+export const CAT = { z: 9, start: 62, end: 156 };          // bow catapult 1: shuttle track along x
+export const JBD = { x: 44, z: 9, len: 5, width: 11 };   // jet blast deflector hinge line
+export const ANGLED = { x0: -160, z0: 3, psi: 9 * DEG };  // landing-area centreline, 9° to port
+export const WIRES = [50, 62, 74, 86];                    // cross-deck pendants, distance along the landing axis
+
+// Hull size and escort station, for the ocean's wakes
+export const HULL = { halfLength: 166, halfBeam: 20.5 };
+export const ESCORT = { x: -650, z: -950, halfLength: 75, halfBeam: 9 }; // station relative to the carrier
 
 const DECK_T = 1.2;
 const X0 = -170, Z0 = -46, DW = 342, DD = 92;   // deck texture extent
@@ -208,7 +218,9 @@ function buildEscort(mat, darkMat) {
   return g;
 }
 
-export function createCarrier() {
+// options.escort: add the destroyer at its station (default true). Further deck variants
+// (for example a ski jump) belong in this options object.
+export function createCarrier({ escort: withEscort = true } = {}) {
   const root = new THREE.Group(); root.name = 'carrier';
   const grey = new THREE.MeshStandardMaterial({ color: 0x8a9197, map: hullTexture(), roughness: 0.72, metalness: 0.15, vertexColors: true });
   const deckEdge = new THREE.MeshStandardMaterial({ color: 0x6f767c, roughness: 0.8 });
@@ -268,27 +280,30 @@ export function createCarrier() {
     dome.position.set(x, DECK + 1.2, z); root.add(dome);
   }
 
-  const escort = buildEscort(plain, dark);
-  const ESCORT = { x: -650, z: -950 };
-  escort.position.set(ESCORT.x, 0, ESCORT.z); root.add(escort);
+  if (withEscort) {
+    const escort = buildEscort(plain, dark);
+    escort.position.set(ESCORT.x, 0, ESCORT.z); root.add(escort);
+  }
 
   root.traverse((o) => { if (o.isMesh && !o.material?.isMeshBasicMaterial) { o.receiveShadow = true; } });
 
   return {
-    root, ESCORT,
-    // st: timeline state; hook: hook tip in the ship frame (or null)
-    update(st, time, hook) {
-      root.position.set(st.shipX, 0, 0);
-      jbd1.rotation.z = -50 * DEG * st.jbd;
-      shuttle.position.x = st.shuttle;
+    root,
+    // s.x: ship position along world X; s.jbd: blast deflector raised, 0-1; s.shuttle: catapult 1 shuttle x;
+    // s.wire: engaged wire, or null: { index, pull (0-1), hook (hook tip in the ship frame) }
+    update(s, time) {
+      root.position.set(s.x, 0, 0);
+      jbd1.rotation.z = -50 * DEG * s.jbd;
+      shuttle.position.x = s.shuttle;
       island.radar.rotation.y = time * 1.6;
+      const eng = s.wire;
       for (const [i, w] of wires.entries()) {
         let p = null;
-        if (i === 2 && st.wire > 0 && hook) {
-          const along = (hook.x - ANGLED.x0) * axisDir.x + (hook.z - ANGLED.z0) * axisDir.y;
+        if (eng && i === eng.index && eng.pull > 0) {
+          const along = (eng.hook.x - ANGLED.x0) * axisDir.x + (eng.hook.z - ANGLED.z0) * axisDir.y;
           if (along > w.s) {
-            p = mid.set(hook.x, DECK + 0.15, hook.z);
-            p.lerpVectors(w.A.clone().lerp(w.B, 0.5), p, st.wire);
+            p = mid.set(eng.hook.x, DECK + 0.15, eng.hook.z);
+            p.lerpVectors(w.A.clone().lerp(w.B, 0.5), p, eng.pull);
           }
         }
         if (p) { setSeg(w.segs[0], w.A, p); setSeg(w.segs[1], p, w.B); }

@@ -1,8 +1,8 @@
 import { DEG } from '../../core/math.js';
 import { createF14, NOSE_X } from './model.js';
-import { buildTimeline, DECK } from './timeline.js';
+import { buildTimeline } from './timeline.js';
 import { createWorld } from './world.js';
-import { insideDeck } from './carrier.js';
+import { DECK, insideDeck } from '../../core/carrier.js';
 import { createInstruments } from './instruments.js';
 import { createAudio } from './audio.js';
 
