@@ -298,6 +298,8 @@ function buildNoseGear(M) {
   const leg = new THREE.Group(); g.add(leg);
   const len = NOSE_PIVOT_Y - NOSE.r;
   const strut = mesh(new THREE.CylinderGeometry(0.07, 0.08, len, 12), M.metal); strut.position.y = -len / 2; leg.add(strut);
+  // strut door: rides on the leg and closes the slot the leg passes through when it is down
+  const sd = mesh(new THREE.BoxGeometry(0.03, len * 0.6, 0.34), M.skinDark); sd.position.set(-0.13, -len * 0.32, 0); leg.add(sd);
   const axle = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8).rotateX(Math.PI / 2), M.metal); axle.position.y = -len; leg.add(axle);
   for (const s of [-1, 1]) { const w = wheel(NOSE.r, 0.17, M.tyre, M.metal); w.position.set(0, -len, s * 0.19); leg.add(w); }
   // launch bar, pivoting at the front of the strut
@@ -318,6 +320,9 @@ function buildMainGear(M) {
   strut.position.copy(bottom).multiplyScalar(0.5);
   strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bottom).normalize());
   g.add(strut);
+  // strut door: rides on the leg, aft of it; flush with the bay door once retracted
+  const sd = mesh(new THREE.BoxGeometry(0.03, len * 0.55, 0.42), M.skinDark);
+  sd.position.copy(bottom).multiplyScalar(0.3).add(new THREE.Vector3(-0.17, 0, 0)); sd.quaternion.copy(strut.quaternion); g.add(sd);
   const brace = mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 8), M.metal);
   brace.position.set(-0.32, -0.5, 0.08); brace.rotation.z = -0.65; g.add(brace);
   const hub = new THREE.Group(); hub.position.copy(bottom); g.add(hub);
@@ -473,10 +478,10 @@ export function createF14({ labels: withLabels = true } = {}) {
     }
 
     canopy.rotation.z = st.canopy * 22 * DEG;
-    // gear cycle: doors open while the gear is below 15% travel; the legs move between 15% and 100%.
-    // Retracting, the legs fold first and the doors shut over them; extending, the reverse.
-    const doorOpen = smooth(0, 0.15, st.gear);
-    const fold = 1 - clamp01((st.gear - 0.15) / 0.85);
+    // gear cycle, symmetric in gear travel: the bay doors open, the legs move, the doors shut again.
+    // They are closed with the gear fully down (only the strut doors on the legs show) and fully up.
+    const doorOpen = smooth(0, 0.12, st.gear) * (1 - smooth(0.88, 1, st.gear));
+    const fold = 1 - clamp01((st.gear - 0.15) / 0.7);
     const shown = st.gear > 0.06; // once the doors are mostly shut nothing should poke through the skin
     for (const d of doors) d.rotation.x = -85 * DEG * doorOpen;
     nose.g.visible = shown;
