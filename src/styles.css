@@ -266,3 +266,30 @@ body.menu-mode .brand, body.menu-mode .panel, body.menu-mode .legend, body.menu-
 .readouts.three b { font-size: 15px; }
 .readouts b.small { font-size: 11.5px; padding-top: 3px; }
 .readouts b.warn { color: #ff7fae; }
+
+/* SR-71 inlet instruments */
+.mode[data-mode='LOCKED'] { color: #1b1203; background: var(--amber); }
+.mode[data-mode='SCHEDULING'] { color: #04171a; background: var(--cyan); }
+.mode[data-mode='STARTED'] { color: #06180a; background: var(--green); }
+.mode[data-mode='UNSTART'] { color: #fff; background: #c2457a; }
+.inlet-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+.in-cowl { fill: #dfe6ea; }
+.in-gap { fill: #0b0f13; }
+.in-door { stroke: #dfe6ea; stroke-width: 2.2; stroke-linecap: round; }
+.in-spike { fill: var(--amber); }
+.in-face { fill: rgba(255, 255, 255, 0.22); }
+.in-axis { stroke: rgba(255, 255, 255, 0.12); stroke-dasharray: 3 3; }
+.in-shock { stroke: var(--cyan); stroke-width: 1.6; transition: opacity 0.2s; }
+.in-shock.normal { stroke-width: 2.6; }
+.in-air { fill: none; stroke: #b48cff; stroke-width: 1.6; stroke-linecap: round; transition: opacity 0.2s; }
+.in-txt { fill: var(--muted); font: 9px var(--mono); letter-spacing: 0.04em; }
+.in-txt.shock { fill: var(--cyan); }
+.inlet-legend { display: flex; gap: 10px; flex-wrap: wrap; margin: 2px 0 6px; font: 10px var(--mono); color: var(--muted); }
+.inlet-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.inlet-legend b { color: var(--text); font-weight: 650; }
+.k-spike { background: var(--amber); } .k-shock { background: var(--cyan); } .k-air { background: #b48cff; }
+.split { display: flex; height: 22px; border-radius: 7px; overflow: hidden; background: rgba(255, 255, 255, 0.05); margin-top: 4px; }
+.split i { display: block; height: 100%; transition: width 0.25s; overflow: hidden; white-space: nowrap; }
+.split span { display: block; padding: 5px 6px; font: 600 9.5px var(--mono); letter-spacing: 0.03em; color: #0b0f13; }
+.s-inlet { background: #b48cff; } .s-engine { background: #5fd4e6; } .s-ejector { background: #f06bd0; }
+#spikeChart { display: block; margin-top: 6px; }

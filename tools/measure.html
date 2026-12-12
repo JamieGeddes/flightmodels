@@ -2,7 +2,7 @@
 <canvas id="c"></canvas>
 <script>
 // Development aid: draws a reference-drawing view enlarged, with a grid in model metres.
-// ?a=osprey&v=sideApl|sideVtol|topApl|frontVtol|frontApl, ?a=f14&v=top|side|front, ?a=concorde&v=side|sideDroop|top|front or ?a=shuttle&v=top|side ; add &k=6 to zoom
+// ?a=osprey&v=sideApl|sideVtol|topApl|frontVtol|frontApl, ?a=f14&v=top|side|front, ?a=concorde&v=side|sideDroop|top|front or ?a=shuttle&v=top|side or ?a=sr71&v=top|side|front ; add &k=6 to zoom
 const SHEETS={
  osprey:{url:'/blueprints/mv22-line-drawing.svg', w:762, h:854, views:(()=>{const S=15.95, NOSE=8.88; return {
   sideApl:{crop:[30,4,316,197], toModel:(u,v)=>[NOSE+(u-308)/S,(169-v)/S], ax:['x','y']},
@@ -25,6 +25,11 @@ const SHEETS={
  shuttle:{url:'/blueprints/shuttle-four-view.png', w:3000, h:2100, views:(()=>{const S=45.7, NOSE=24.0; return {
   top:{crop:[1150,110,2900,1245], toModel:(u,v)=>[NOSE+(u-2879)/S, (v-676.5)/S], ax:['x','z']},
   side:{crop:[1190,1150,2935,1975], toModel:(u,v)=>[NOSE-(u-1211)/S, (1955-v)/S], ax:['x','y']},
+ };})()},
+ sr71:{url:'/blueprints/sr71-three-view.png', w:1854, h:1419, views:(()=>{const S=46.9, NOSE=22.8; return {
+  top:{crop:[300,0,1854,800], toModel:(u,v)=>[NOSE-(u-317)/S, (v-397.5)/S], ax:['x','z']},
+  side:{crop:[300,1125,1854,1419], toModel:(u,v)=>[NOSE-(u-326)/46.64, 1.48+(1327-v)/46.64], ax:['x','y']},
+  front:{crop:[0,680,1170,1075], toModel:(u,v)=>[-(u-576.5)/69.2, 1.14+(940-v)/69.2], ax:['z','y']},
  };})()},
 };
 const p=new URLSearchParams(location.search), sheet=SHEETS[p.get('a')||'osprey'], v=sheet.views[p.get('v')||Object.keys(sheet.views)[0]], K=+(p.get('k')||5);
