@@ -1,8 +1,27 @@
-// Registry of flight models. Each package is loaded on demand and exports
-// `createAircraftPackage({ renderer, scene })`; see src/core/app.js for the contract.
+// Registry of flight models, in menu order. Each package is loaded on demand; its default
+// export follows the contract at the top of src/core/app.js.
+// The other fields drive the main menu (src/core/menu.js):
+//   short   role shown as the card's tag
+//   blurb   one or two sentences on what the explainer shows
+//   facts   up to three [label, value] pairs
+//   image   optional 16:9 card picture, relative to public/ (a drawn placeholder is used without one)
 export const AIRCRAFT = [
-  { id: 'osprey', name: 'V-22 Osprey', short: 'Tiltrotor', load: () => import('./osprey/index.js') },
-  { id: 'f14', name: 'F-14 Tomcat', short: 'Swing wing', load: () => import('./f14/index.js') },
+  {
+    id: 'osprey',
+    name: 'V-22 Osprey',
+    short: 'Tiltrotor',
+    blurb: 'Takes off like a helicopter, tilts its rotors forward and cruises like an aeroplane.',
+    facts: [['First flight', '1989'], ['Rotor', '11.6 m'], ['Cruise', '240 kt']],
+    image: 'menu/osprey.jpg',
+    load: () => import('./osprey/index.js'),
+  },
+  {
+    id: 'f14',
+    name: 'F-14 Tomcat',
+    short: 'Swing wing',
+    blurb: 'Launches off a carrier, sweeps its wings back to go supersonic, then traps on a moving deck.',
+    facts: [['First flight', '1970'], ['Sweep', '20–68°'], ['Top speed', 'Mach 2.34']],
+    image: 'menu/f14.jpg',
+    load: () => import('./f14/index.js'),
+  },
 ];
-
-export const DEFAULT_AIRCRAFT = 'osprey';

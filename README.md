@@ -2,8 +2,8 @@
 
 **Live demo: <https://jamiegeddes.github.io/flightmodels/>**
 
-Interactive real-time 3D explainers (Three.js), one per aircraft. Pick an aircraft from the buttons under the title,
-or open `?aircraft=<id>` directly.
+Interactive real-time 3D explainers (Three.js), one per aircraft. The main menu lists every aircraft; pick one there
+(click, or press its number), or open `?aircraft=<id>` directly. **All aircraft**, under the title, returns to the menu.
 
 | Aircraft | `?aircraft=` | What it shows |
 | --- | --- | --- |
@@ -111,9 +111,10 @@ the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
 
 ## Structure
 
-- `src/main.js`: picks the aircraft from the URL and starts the player
-- `src/aircraft/index.js`: registry of flight models (add a new aircraft here)
-- `src/core/`: shared player (`app.js`: render loop, cameras, keys), page chrome (`shell.js`), blueprint overlay,
+- `src/main.js`: shows the main menu, or the aircraft named in the URL
+- `src/aircraft/index.js`: registry of flight models and their menu cards (add a new aircraft here, with a 16:9
+  picture in `public/menu/`; without one the card gets a drawn placeholder)
+- `src/core/`: main menu (`menu.js`), shared player (`app.js`: render loop, cameras, keys), page chrome (`shell.js`), blueprint overlay,
   sky and lights, modelling helpers (lofts, aerofoils, arrows, callouts) and maths
 - `src/aircraft/osprey/`: model, timeline, airbase world, nacelle dial and conversion corridor, rotor sound
 - `src/aircraft/f14/`: model, timeline, carrier and ocean world, sweep dial and schedule chart, jet sound
