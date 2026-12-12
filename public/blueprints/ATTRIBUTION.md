@@ -20,3 +20,15 @@ time), scaled and tinted, as a reference overlay.
 
 The file is unmodified. The demo displays cropped regions of it (one view at a
 time), scaled and tinted, as a reference overlay.
+
+`concorde-three-view.png`
+
+- Title: Concorde v1.0 (schematics of Concorde: side, top, front, section)
+- Author: Julien.scavini
+- Source: https://commons.wikimedia.org/wiki/File:Concorde_v1.0.png
+- Licence: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0),
+  https://creativecommons.org/licenses/by-sa/3.0/
+
+The file is unmodified. The demo displays cropped regions of it (one view at a
+time), scaled and tinted, as a reference overlay. Any adapted version of the
+drawing that is shared must carry the same licence.
