@@ -11,6 +11,7 @@ Interactive real-time 3D explainers (Three.js), one per aircraft. The main menu 
 | F-14 Tomcat | `f14` | Variable-sweep wing, flown off and back onto an aircraft carrier at sea |
 | Concorde | `concorde` | Supersonic airliner: droop nose and visor, reheat, variable intakes, nozzle buckets and fuel-transfer trim, gate to gate across an ocean |
 | Space Shuttle | `shuttle` | Unpowered re-entry from Mach 25 to wheels stop: plasma, roll reversals, the heading alignment cone and a drag-chute rollout |
+| SpaceShipTwo | `ss2` | Air-launched rocket plane: carrier climb, boost to about 87 km, feathered re-entry, glide home |
 
 ```sh
 npm install
@@ -77,6 +78,22 @@ Pushes to `main` build and deploy the site to GitHub Pages (`.github/workflows/p
   <tr>
     <td>Shuttle: on the 20° outer glideslope after the heading alignment cone</td>
     <td>Shuttle: rollout with the drag chute streaming</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/ss2-boost.jpg" alt="SpaceShipTwo climbing steeply under rocket power at Mach 1.5, trailing smoke"></td>
+    <td><img src="docs/screenshots/ss2-apogee.jpg" alt="SpaceShipTwo at 87 km with its feather raised, black sky above the curved horizon"></td>
+  </tr>
+  <tr>
+    <td>SpaceShipTwo: the pull-up after release, rocket burning</td>
+    <td>SpaceShipTwo: coasting over the top at about 87 km, feather raised</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/ss2-reentry.jpg" alt="Feathered SpaceShipTwo falling belly-first with drag acting at the centre of pressure above the centre of gravity"></td>
+    <td><img src="docs/screenshots/ss2-blueprint.jpg" alt="Blueprint overlay comparing the SpaceShipTwo model's top view with a reference three-view drawing"></td>
+  </tr>
+  <tr>
+    <td>SpaceShipTwo: feathered re-entry with force arrows (F), centre of pressure and centre of gravity</td>
+    <td>Blueprint overlay: the SpaceShipTwo model against its reference drawing</td>
   </tr>
 </table>
 
@@ -178,6 +195,32 @@ back from the runway. The landing site is a generic coastline, not a map of a re
 markings. Figures are approximate, from NASA's landing fact sheets and Wikipedia's orbiter and Shuttle Landing Facility
 articles.
 
+## SpaceShipTwo: feathered re-entry
+
+A suborbital flight from a desert spaceport (based on Spaceport America, New Mexico, with the runway 1,400 m above sea level):
+
+1. Mated take-off: SpaceShipTwo hangs under the centre wing of its twin-fuselage, four-jet carrier
+2. Climb to about 45,000 ft (13.7 km), shown as a time-lapse (up to 240×)
+3. Release, then a hybrid rocket burn of 60 s: a pull-up to about 86°, supersonic within seconds, the feather
+   unlocked at Mach 1.4 and burn-out at about Mach 2.9 and 45 km
+4. Burn-out: the feather (twin booms, fins, outboard tailplanes and the rear of the inner wing) swings up 60°
+5. Coast to about 87 km (a few minutes of weightlessness); reaction-control jets turn the ship belly-down
+6. Feathered re-entry: the ship falls belly-first, peaking at about 4 g, and slows to below Mach 0.5 by 17 km
+7. Feather lowered and locked at 17 km, a dive and pull-out into the glide, a wide turn and a steep approach
+8. Flare onto the main wheels and nose skid, rollout on the runway
+
+The boost, coast and feathered descent are one point-mass integration (thrust, drag with a transonic rise, a
+1976 Standard Atmosphere, gravity and a commanded flight path in the boost), done once when the page loads and
+then looked up, so scrubbing still works everywhere. Thrust, propellant and drag figures are approximate, tuned
+to give apogee, peak Mach and flight time close to VSS Unity's spaceflights. The take-off, climb and glide follow
+prescribed profiles along a ground route.
+
+The instruments show the feather angle and lock state on a side-view dial, with the oncoming air drawn while the ship
+is feathered, and plot altitude against minutes from release with the 80 km and 100 km lines. With **Forces** (F)
+during the feathered descent, markers show the centre of gravity and the centre of pressure: drag on the raised
+tail acts downstream of the centre of gravity, so the ship weathervanes into its belly-first attitude without
+active control.
+
 ## Blueprint overlay
 
 Press **B** (or the Blueprint button) to pose the aircraft at the origin and view it with an orthographic camera
@@ -213,7 +256,13 @@ both views; the front and rear views are drawn to a different, inconsistent scal
 wing, fin and gear stations were read off the drawing's outlines. Reference drawing: ["STS orbiter 4-view diagram (EG-0076-07)"](https://commons.wikimedia.org/wiki/File:STS_orbiter_4-view_diagram_(EG-0076-07).png),
 NASA Dryden Flight Research Center, public domain, via Wikimedia Commons.
 
-The files in `public/blueprints/` are unmodified; the demo shows cropped, tinted regions of them and credits them in
+**SpaceShipTwo:** three views (top, side, front). The drawing's views are not quite to one scale: 40.9 units per metre in
+the top view (18.3 m from the nose to the boom tips), 37.6 in the side view and 39.5 in the front view (both from the
+2.28 m cabin). Reference drawing: ["SS2 Orthos"](https://commons.wikimedia.org/wiki/File:SS2_Orthos.svg) three-view by
+Iac74205, licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons. Its hidden
+traced-over raster layer has been removed; the line drawing itself is unchanged.
+
+The other files in `public/blueprints/` are unmodified; the demo shows cropped, tinted regions of them and credits them in
 the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
 
 ## Structure
@@ -233,6 +282,8 @@ the blueprint panel. See `public/blueprints/ATTRIBUTION.md`.
 - `src/aircraft/concorde/`: model, timeline, world (airport at both ends of an ocean), nose-and-visor indicator and CG chart, Olympus sound
 - `src/aircraft/shuttle/`: model (thermal protection shader, plasma sheath, drag chute), timeline, world (coastline and
   runway under the high-altitude sky), attitude display, entry corridor and ground track, air and boom sound
+- `src/aircraft/ss2/`: spaceplane and carrier models (`model.js`, `wk2.js`), timeline with the integrated boost and
+  re-entry, desert spaceport world with a smoke trail, feather dial and flight-profile chart, rocket and jet sound
 
 Each package's `index.js` exports the contract documented at the top of `src/core/app.js`.
 
