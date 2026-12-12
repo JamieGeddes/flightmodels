@@ -9,13 +9,15 @@ const SHEET = { url: '/blueprints/mv22-line-drawing.svg', w: 762, h: 854 };
 // Drawing units per metre: rotor diameter (11.6 m) in the side view and width across
 // rotors (25.8 m) in the top view both give ~15.9-16.0.
 const UNITS_PER_M = 15.95;
-const NOSE_X = 8.88; // model nose tip
+const NOSE_X = 8.92; // model nose tip
+// The drawing omits extended gear; its ground line is taken as the model's 0.2 m belly line.
+const GROUND = 0.2;
 
 const VIEWS = [
-  { id: 'sideVtol', label: 'Side · VTOL', pose: 90, crop: [420, 55, 704, 176], anchor: [426.75, 169], model: [NOSE_X, 0], dir: [0, 0, -1], up: [0, 1, 0] },
-  { id: 'sideApl', label: 'Side · airplane', pose: 0, crop: [30, 4, 316, 197], anchor: [308, 169], model: [NOSE_X, 0], dir: [0, 0, 1], up: [0, 1, 0] },
-  { id: 'frontVtol', label: 'Front · VTOL', pose: 90, crop: [382, 263, 762, 383], anchor: [565.6, 377], model: [0, 0], dir: [1, 0, 0], up: [0, 1, 0] },
-  { id: 'frontApl', label: 'Front · airplane', pose: 0, crop: [0, 229, 380, 401], anchor: [205.5, 377], model: [0, 0], dir: [1, 0, 0], up: [0, 1, 0] },
+  { id: 'sideVtol', label: 'Side · VTOL', pose: 90, crop: [420, 55, 704, 176], anchor: [426.75, 169], model: [NOSE_X, GROUND], dir: [0, 0, -1], up: [0, 1, 0] },
+  { id: 'sideApl', label: 'Side · airplane', pose: 0, crop: [30, 4, 316, 197], anchor: [308, 169], model: [NOSE_X, GROUND], dir: [0, 0, 1], up: [0, 1, 0] },
+  { id: 'frontVtol', label: 'Front · VTOL', pose: 90, crop: [382, 263, 762, 383], anchor: [565.6, 377], model: [0, GROUND], dir: [1, 0, 0], up: [0, 1, 0] },
+  { id: 'frontApl', label: 'Front · airplane', pose: 0, crop: [0, 229, 380, 401], anchor: [205.5, 377], model: [0, GROUND], dir: [1, 0, 0], up: [0, 1, 0] },
   { id: 'topVtol', label: 'Top · VTOL', pose: 90, crop: [455, 428, 742, 845], anchor: [461, 637.5], model: [NOSE_X, 0], dir: [0, 1, 0], up: [0, 0, 1] },
   { id: 'topApl', label: 'Top · airplane', pose: 0, crop: [52, 430, 340, 854], anchor: [332.75, 642.6], model: [NOSE_X, 0], dir: [0, 1, 0], up: [0, 0, -1] },
 ];
@@ -203,6 +205,8 @@ export function createBlueprint({ renderer, scene, world, osprey, TL }) {
     },
     render() {
       pose();
+      const sprites = [];
+      scene.traverse((o) => { if (o.isSprite && o.visible) { sprites.push(o); o.visible = false; } });
       scene.overrideMaterial = overrides[B.display];
       renderer.setRenderTarget(null);
       renderer.autoClear = true;
@@ -210,6 +214,7 @@ export function createBlueprint({ renderer, scene, world, osprey, TL }) {
       scene.overrideMaterial = null;
       renderer.autoClear = false;
       renderer.render(overlay, cam);
+      for (const o of sprites) o.visible = true;
       renderer.autoClear = true;
       controls.update();
     },

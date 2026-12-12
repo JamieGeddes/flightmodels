@@ -36,6 +36,13 @@ VTOL and airplane mode. Use it to check proportions while editing `src/osprey.js
 - Drawing scale: 15.95 drawing units per metre, from the rotor diameter (11.6 m) in the side view and the
   width across rotors (25.8 m) in the top view. Side and top views are anchored at the nose tip and ground line.
 
+For precise readings, `npm run dev` and open `/tools/measure.html?v=sideVtol` (also `sideApl`, `topApl`,
+`frontVtol`, `frontApl`; add `&k=6` to zoom). It draws the view enlarged with a grid in model metres.
+This page is a development aid only and is not part of the production build.
+
+The model's geometry (fuselage stations, wing, nacelles, sponsons, tail and gear) was measured this way.
+The drawing omits extended gear, so its ground line is treated as the model's 0.2 m belly line.
+
 The reference drawing is ["Bell Boeing MV-22 Osprey line drawing"](https://commons.wikimedia.org/wiki/File:Bell_Boeing_MV-22_Osprey_line_drawing.svg)
 by Jetijones, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons.
 The file in `public/blueprints/` is unmodified; the demo shows cropped, tinted regions of it and credits it

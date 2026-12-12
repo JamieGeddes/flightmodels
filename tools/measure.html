@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><body style="margin:0;background:#fff">
+<canvas id="c"></canvas>
+<script>
+// ?v=sideApl|topApl|frontVtol|sideVtol ; draws drawing with model-metre grid
+const S=15.95, NOSE=8.88;
+const V={
+ sideApl:{crop:[30,4,316,197], toModel:(u,v)=>[NOSE+(u-308)/S,(169-v)/S], ax:['x','y']},
+ sideVtol:{crop:[420,55,704,176], toModel:(u,v)=>[NOSE-(u-426.75)/S,(169-v)/S], ax:['x','y']},
+ topApl:{crop:[52,430,340,854], toModel:(u,v)=>[NOSE+(u-332.75)/S,(v-642.6)/S], ax:['x','z']},
+ frontVtol:{crop:[382,263,762,383], toModel:(u,v)=>[-(u-565.6)/S,(377-v)/S], ax:['z','y']},
+ frontApl:{crop:[0,229,380,401], toModel:(u,v)=>[-(u-205.5)/S,(377-v)/S], ax:['z','y']},
+};
+const p=new URLSearchParams(location.search), v=V[p.get('v')||'sideApl'], K=+(p.get('k')||5);
+const [x0,y0,x1,y1]=v.crop, c=document.getElementById('c'), g=c.getContext('2d');
+c.width=(x1-x0)*K; c.height=(y1-y0)*K;
+const img=new Image(); img.src='/blueprints/mv22-line-drawing.svg';
+img.onload=()=>{ g.drawImage(img,-x0*K,-y0*K,762*K,854*K);
+ g.font='11px monospace';
+ // grid: invert toModel numerically by scanning
+ for(let px=0;px<c.width;px++){const [a]=v.toModel(x0+px/K,y0), [b]=v.toModel(x0+(px+1)/K,y0);
+   const fa=Math.floor(a*2), fb=Math.floor(b*2); if(fa!==fb){const m=Math.max(fa,fb)/2; g.strokeStyle=Number.isInteger(m)?'rgba(255,0,0,.55)':'rgba(255,0,0,.18)'; g.beginPath(); g.moveTo(px,0); g.lineTo(px,c.height); g.stroke(); if(Number.isInteger(m)){g.fillStyle='red'; g.fillText(v.ax[0]+m,px+2,12);} }}
+ for(let py=0;py<c.height;py++){const a=v.toModel(x0,y0+py/K)[1], b=v.toModel(x0,y0+(py+1)/K)[1];
+   const fa=Math.floor(a*2), fb=Math.floor(b*2); if(fa!==fb){const m=Math.max(fa,fb)/2; g.strokeStyle=Number.isInteger(m)?'rgba(0,0,255,.55)':'rgba(0,0,255,.18)'; g.beginPath(); g.moveTo(0,py); g.lineTo(c.width,py); g.stroke(); if(Number.isInteger(m)){g.fillStyle='blue'; g.fillText(v.ax[1]+m,2,py-2);} }}
+};
+</script></body></html>

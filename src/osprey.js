@@ -172,18 +172,19 @@ const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.
 /* ---------------------------------------------------------------- fuselage */
 
 const FUS = {
-  x: [-8.95, -8.6, -7.8, -6.6, -5.2, -3.8, -2.6, 4.2, 5.5, 6.4, 7.2, 7.9, 8.45, 8.75, 8.88],
-  w: [0.06, 0.55, 1.10, 1.70, 2.18, 2.38, 2.40, 2.40, 2.36, 2.28, 2.06, 1.68, 1.12, 0.60, 0.06],
-  yb: [3.22, 3.12, 2.92, 2.45, 1.72, 0.92, 0.72, 0.72, 0.73, 0.76, 0.82, 0.92, 1.08, 1.30, 1.62],
-  yt: [3.30, 3.34, 3.36, 3.38, 3.42, 3.46, 3.46, 3.46, 3.42, 3.28, 2.98, 2.62, 2.30, 2.02, 1.72],
-  n: [2.0, 2.1, 2.3, 2.5, 2.8, 2.9, 2.9, 2.9, 2.9, 2.7, 2.4, 2.2, 2.1, 2.0, 2.0],
+  // Stations measured from the side, top and front views of the reference drawing
+  x: [-6.4, -6.1, -5.5, -4.5, -3.0, -1.85, 5.9, 6.5, 7.0, 7.5, 7.9, 8.35, 8.75, 8.92],
+  w: [0.15, 0.95, 1.5, 1.95, 2.1, 2.1, 2.1, 2.0, 1.8, 1.55, 1.35, 1.0, 0.65, 0.1],
+  yb: [2.45, 2.35, 2.05, 1.59, 0.83, 0.25, 0.25, 0.25, 0.26, 0.32, 0.4, 0.53, 0.75, 1.05],
+  yt: [2.53, 2.58, 2.6, 2.62, 2.7, 2.75, 2.75, 2.7, 2.55, 2.15, 1.85, 1.65, 1.45, 1.2],
+  n: [2.0, 2.4, 3.0, 3.4, 3.6, 3.6, 3.6, 3.2, 2.8, 2.5, 2.3, 2.2, 2.0, 2.0],
 };
 const F = Object.fromEntries(['w', 'yb', 'yt', 'n'].map((k) => [k, monotone(FUS.x, FUS[k])]));
 
 function fusPoint(x, th, off = 0) {
   const hw = F.w(x) / 2, yb = F.yb(x), yt = F.yt(x), cy = (yb + yt) / 2, hh = (yt - yb) / 2;
   const s = Math.sin(th), c = Math.cos(th);
-  const e = 2 / (F.n(x) + (s < 0 ? 0.5 : 0));
+  const e = 2 / (F.n(x) + (s < 0 ? 0.9 : 0));
   const p = new THREE.Vector3(x, cy + hh * Math.sign(s) * Math.abs(s) ** e, hw * Math.sign(c) * Math.abs(c) ** e);
   if (off) {
     const dx = fusPoint(x + 0.01, th).sub(fusPoint(x - 0.01, th));
@@ -204,6 +205,25 @@ function fusPatch(x0, x1, t0, t1, off, nx = 10, nt = 12) {
   }
   const xm = (x0 + x1) / 2;
   return loft(rings, { closed: false, ref: new THREE.Vector3(xm, (F.yb(xm) + F.yt(xm)) / 2, 0), uv: (u, v, p) => [p.x * 0.25, u] });
+}
+
+// Sponsons: lens-shaped in plan, flat-bottomed and boxy in section (top, front views)
+function sponsonGeometry() {
+  const X0 = -4.3, X1 = 1.7, K = 40, N = 32, rings = [];
+  const xc = (X0 + X1) / 2, a = (X1 - X0) / 2;
+  for (let k = 0; k <= K; k++) {
+    const x = X1 - (X1 - X0) * (0.5 - 0.5 * Math.cos(Math.PI * k / K));
+    const E = Math.sqrt(Math.max(1e-4, 1 - ((x - xc) / a) ** 2)) ** 0.6;
+    const yb = 0.25 + Math.max(0, -1.0 - x) * 0.42, top = 0.25 + 1.44 * E ** 0.5;
+    const hw = 0.58 * E, hh = Math.max(0.02, (top - yb) / 2), zc = 1.52, yc = yb + hh;
+    const ring = [];
+    for (let i = 0; i < N; i++) {
+      const th = 2 * Math.PI * i / N, c = Math.cos(th), sn = Math.sin(th), e = 2 / (sn < 0 ? 4 : 2.6);
+      ring.push(new THREE.Vector3(x, yc + hh * Math.sign(sn) * Math.abs(sn) ** e, zc + hw * Math.sign(c) * Math.abs(c) ** e));
+    }
+    rings.push(ring);
+  }
+  return loft(rings, { capStart: true, capEnd: true, smoothSeam: true, uv: (u, v, p) => [p.x * 0.25, u] });
 }
 
 function buildFuselage(M) {
@@ -298,15 +318,15 @@ function callout(title, sub) {
 
 function buildSide(sign, M, blade, disc) {
   const side = new THREE.Group(); side.scale.z = sign;
-  const wf = new THREE.Group(); wf.position.set(0.35, 3.78, 0); wf.rotation.order = 'XYZ'; wf.rotation.set(-3 * DEG, 6 * DEG, 0);
+  const wf = new THREE.Group(); wf.position.set(1.9, 3.05, 0); wf.rotation.order = 'XYZ'; wf.rotation.set(-4 * DEG, 6.5 * DEG, 0);
   side.add(wf);
-  const CH = 2.55, XLE = 1.02, T = 0.23, CAM = 0.02, SPAN = 6.65;
+  const CH = 2.3, XLE = 1.0, T = 0.22, CAM = 0.02, SPAN = 6.05;
   wf.add(mesh(liftingSurface([{ z: 0, xLE: XLE, chord: CH }, { z: SPAN, xLE: XLE, chord: CH }], { c1: 0.74, t: T, camber: CAM, capStart: false }), M.skin));
-  wf.add(mesh(liftingSurface([{ z: 0, xLE: XLE, chord: CH }, { z: 1.45, xLE: XLE, chord: CH }], { c0: 0.745, t: T, camber: CAM, N: 8 }), M.skin));
+  wf.add(mesh(liftingSurface([{ z: 0, xLE: XLE, chord: CH }, { z: 1.08, xLE: XLE, chord: CH }], { c0: 0.745, t: T, camber: CAM, N: 8 }), M.skin));
 
   const hx = XLE - 0.75 * CH, hy = CAM * 4 * 0.75 * 0.25 * CH;
   const flaperons = [];
-  for (const [z0, z1] of [[1.5, 3.95], [4.0, 6.5]]) {
+  for (const [z0, z1] of [[1.1, 3.45], [3.5, 5.95]]) {
     const g = new THREE.Group(); g.position.set(hx, hy, 0);
     g.add(mesh(liftingSurface([{ z: z0, xLE: XLE - hx, chord: CH, y: -hy }, { z: z1, xLE: XLE - hx, chord: CH, y: -hy }], { c0: 0.75, t: T, camber: CAM, N: 8 }), M.skinDark));
     wf.add(g); flaperons.push(g);
@@ -319,23 +339,23 @@ function buildSide(sign, M, blade, disc) {
   wf.add(shaft);
 
   wf.updateMatrix();
-  const pivotPos = new THREE.Vector3(XLE - 0.4 * CH, 0, 7.12).applyMatrix4(wf.matrix);
-  const spindle = mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.55, 24).rotateX(Math.PI / 2), M.skinDark);
-  spindle.position.set(pivotPos.x, pivotPos.y, 6.6); side.add(spindle);
+  const pivotPos = new THREE.Vector3(XLE - 0.4 * CH, -0.14, 6.95).applyMatrix4(wf.matrix);
+  const spindle = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.4, 24).rotateX(Math.PI / 2), M.skinDark);
+  spindle.position.set(pivotPos.x, pivotPos.y, 6.05); side.add(spindle);
 
   // nacelle: local +Y is the rotor axis (helicopter mode = vertical)
   const nac = new THREE.Group(); nac.position.copy(pivotPos); side.add(nac);
-  const prof = [[0.001, -2.35], [0.26, -2.3], [0.5, -2.14], [0.64, -1.85], [0.72, -1.3], [0.74, 0], [0.73, 1.2], [0.69, 1.8], [0.62, 2.12], [0.56, 2.22]]
+  const prof = [[0.001, -2.55], [0.28, -2.52], [0.42, -2.42], [0.6, -2.0], [0.78, -1.4], [0.92, -0.7], [0.93, 0.6], [0.92, 1.25], [0.84, 1.45], [0.6, 1.5], [0.52, 1.6], [0.5, 1.95]]
     .map(([r, y]) => new THREE.Vector2(r, y));
   nac.add(mesh(new THREE.LatheGeometry(prof, 44), M.skin));
-  const band = mesh(new THREE.CylinderGeometry(0.745, 0.745, 0.18, 44, 1, true), M.dark); band.position.y = 1.55; nac.add(band);
+  const band = mesh(new THREE.CylinderGeometry(0.935, 0.935, 0.16, 44, 1, true), M.dark); band.position.y = 0.95; nac.add(band);
   const exhaust = mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.7, 16, 1, true), M.dark);
-  exhaust.position.set(0, -1.85, 0.56); exhaust.rotation.x = 28 * DEG; nac.add(exhaust);
+  exhaust.position.set(0, -1.9, 0.66); exhaust.rotation.x = 28 * DEG; nac.add(exhaust);
   const intake = mesh(new THREE.SphereGeometry(1, 20, 12), M.skinDark);
-  intake.scale.set(0.3, 0.55, 0.22); intake.position.set(0, 0.7, -0.7); nac.add(intake);
+  intake.scale.set(0.32, 0.6, 0.24); intake.position.set(0, 0.6, -0.88); nac.add(intake);
 
   const rotor = new THREE.Group(); rotor.position.y = 2.36; nac.add(rotor);
-  const sp = [[0.56, -0.14], [0.55, 0.02], [0.47, 0.24], [0.31, 0.44], [0.13, 0.56], [0.001, 0.59]].map(([r, y]) => new THREE.Vector2(r, y));
+  const sp = [[0.5, -0.43], [0.62, -0.38], [0.6, -0.1], [0.5, 0.22], [0.32, 0.5], [0.13, 0.68], [0.001, 0.72]].map(([r, y]) => new THREE.Vector2(r, y));
   rotor.add(mesh(new THREE.LatheGeometry(sp, 36), M.skin));
   const blades = [];
   for (let i = 0; i < 3; i++) {
@@ -350,7 +370,7 @@ function buildSide(sign, M, blade, disc) {
   discMesh.renderOrder = 2; rotor.add(discMesh);
 
   const nav = makeLight(sign > 0 ? new THREE.Color(0.3, 4, 0.8) : new THREE.Color(5, 0.3, 0.25), 1.1, M);
-  nav.position.set(-0.6, 4.16, 6.72); side.add(nav);
+  nav.position.set(pivotPos.x - 1.75, pivotPos.y - 0.05, 6.0); side.add(nav);
 
   return { side, wf, nac, rotor, blades, flaperons, shaft, pivotPos };
 }
@@ -382,24 +402,24 @@ function makeArrow(color) {
 export function createOsprey() {
   const M = makeMaterials();
   const root = new THREE.Group(); root.name = 'osprey';
-  const att = new THREE.Group(); att.position.set(0.4, 2.4, 0); att.rotation.order = 'ZXY'; root.add(att);
-  const model = new THREE.Group(); model.position.set(-0.4, -2.4, 0); att.add(model);
+  const att = new THREE.Group(); att.position.set(1.6, 2.1, 0); att.rotation.order = 'ZXY'; root.add(att);
+  const model = new THREE.Group(); model.position.set(-1.6, -2.1, 0); att.add(model);
 
   model.add(buildFuselage(M));
 
   // glazing
   const glass = (x0, x1, t0, t1) => model.add(mesh(fusPatch(x0, x1, t0, t1, 0.012, 8, 8), M.glass, false));
   const P = Math.PI;
-  glass(6.35, 7.45, 0.62, 1.53); glass(6.35, 7.45, P - 1.53, P - 0.62);
-  glass(5.55, 6.28, 0.36, 0.95); glass(5.55, 6.28, P - 0.95, P - 0.36);
-  glass(6.95, 7.62, -0.12, 0.28); glass(6.95, 7.62, P - 0.28, P + 0.12);
-  for (const x of [3.6, 1.2, -1.4]) glass(x - 0.2, x + 0.2, 0.06, 0.3);
-  for (const x of [2.8, -0.2]) glass(x - 0.2, x + 0.2, P - 0.3, P - 0.06);
+  glass(6.6, 7.55, 0.55, 1.53); glass(6.6, 7.55, P - 1.53, P - 0.55);
+  glass(5.95, 6.55, 0.38, 1.0); glass(5.95, 6.55, P - 1.0, P - 0.38);
+  glass(7.65, 8.3, -0.12, 0.32); glass(7.65, 8.3, P - 0.32, P + 0.12);
+  for (const x of [3.9, 0.5, -1.2]) glass(x - 0.2, x + 0.2, 0.2, 0.44);
+  for (const x of [3.9, 0.5]) glass(x - 0.2, x + 0.2, P - 0.44, P - 0.2);
   // crew door outline (starboard)
-  model.add(mesh(fusPatch(4.35, 5.1, -0.55, 0.38, 0.006, 4, 6), M.skinDark, false));
+  model.add(mesh(fusPatch(4.5, 5.4, P - 0.58, P + 0.36, 0.006, 4, 6), M.skinDark, false));
 
   // rear ramp and the opening it reveals
-  const RX0 = -6.45, RX1 = -3.85, RT = 0.8;
+  const RX0 = -4.9, RX1 = -1.95, RT = 0.8;
   const opening = mesh(fusPatch(RX0, RX1, -P / 2 - RT, -P / 2 + RT, 0.004, 10, 10), M.opening, false);
   model.add(opening);
   const hingeP = fusPoint(RX1, -P / 2, 0.02);
@@ -410,42 +430,43 @@ export function createOsprey() {
 
   // sponsons, wing fairing, dorsal hump
   const blob = (sx, sy, sz, x, y, z, mat = M.skin) => { const m = mesh(new THREE.SphereGeometry(1, 40, 20), mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); model.add(m); return m; };
-  blob(2.5, 0.58, 0.46, -0.25, 1.08, 1.25); blob(2.5, 0.58, 0.46, -0.25, 1.08, -1.25);
-  blob(3.3, 0.5, 1.22, 0.3, 3.48, 0); blob(2.3, 0.36, 0.72, -2.7, 3.4, 0);
-  blob(0.2, 0.2, 0.2, 7.55, 0.96, 0, M.glass); // sensor turret
+  const sponson = sponsonGeometry();
+  for (const s of [-1, 1]) { const m = mesh(sponson, M.skin); m.scale.z = s; model.add(m); } // object mirror keeps faces outward
+  blob(2.7, 0.62, 1.0, 1.4, 2.85, 0); blob(2.6, 0.3, 0.72, -0.8, 2.72, 0);
+  blob(0.2, 0.2, 0.2, 8.25, 0.55, 0, M.glass); // sensor turret
   // refuelling probe (starboard)
-  const probe = mesh(new THREE.CylinderGeometry(0.055, 0.06, 4.4, 10).rotateZ(Math.PI / 2), M.metal);
-  probe.position.set(7.4, 2.72, 1.18); probe.rotation.y = 0.02; model.add(probe);
-  blob(1.1, 0.14, 0.14, 5.9, 2.72, 1.13);
-  const nozzle = mesh(new THREE.SphereGeometry(0.1, 12, 8), M.dark); nozzle.position.set(9.62, 2.72, 1.22); model.add(nozzle);
+  const probe = mesh(new THREE.CylinderGeometry(0.05, 0.055, 2.0, 10).rotateZ(Math.PI / 2), M.metal);
+  probe.position.set(8.2, 1.62, 0.6); probe.rotation.y = 0.03; model.add(probe);
+  blob(0.7, 0.12, 0.12, 7.5, 1.64, 0.62);
+  const nozzle = mesh(new THREE.SphereGeometry(0.09, 12, 8), M.dark); nozzle.position.set(9.2, 1.62, 0.57); model.add(nozzle);
   // antennas
-  for (const [x, y, s] of [[2.5, 3.5, 1], [-4.5, 3.48, 1], [1.5, 0.72, -1]]) {
+  for (const [x, y, s] of [[4.6, 2.78, 1], [-3.3, 2.7, 1], [3.0, 0.25, -1]]) {
     const a = mesh(new THREE.BoxGeometry(0.4, 0.3, 0.04), M.dark); a.position.set(x, y + s * 0.15, 0); a.rotation.z = 0.35; model.add(a);
   }
 
   // empennage
-  model.add(mesh(liftingSurface([{ z: -2.95, xLE: -7.5, chord: 1.6, y: 3.42 }, { z: 0, xLE: -7.42, chord: 1.72, y: 3.42 }, { z: 2.95, xLE: -7.5, chord: 1.6, y: 3.42 }], { t: 0.12 }), M.skin));
+  model.add(mesh(liftingSurface([{ z: -2.5, xLE: -6.05, chord: 2.0, y: 2.45 }, { z: 0, xLE: -6.0, chord: 2.05, y: 2.45 }, { z: 2.5, xLE: -6.05, chord: 2.0, y: 2.45 }], { t: 0.12 }), M.skin));
   for (const s of [-1, 1]) {
-    const g = liftingSurface([{ z: 2.3, xLE: -7.45, chord: 1.5 }, { z: 3.42, xLE: -7.5, chord: 1.95 }, { z: 5.45, xLE: -8.15, chord: 1.35 }], { t: 0.11 });
-    g.rotateX(-Math.PI / 2); g.translate(0, 0, s * 2.95);
+    const g = liftingSurface([{ z: 1.75, xLE: -6.35, chord: 1.7 }, { z: 2.45, xLE: -6.05, chord: 2.0 }, { z: 5.2, xLE: -6.9, chord: 1.15 }], { t: 0.1 });
+    g.rotateX(-Math.PI / 2); g.translate(0, 0, s * 2.5);
     model.add(mesh(g, M.skin));
   }
 
   // landing gear
-  const noseGear = gearLeg(0.85, 0.3, 0.2, 0.17, M); noseGear.position.set(6.1, 1.15, 0); model.add(noseGear);
-  const mains = [-1, 1].map((s) => { const g = gearLeg(0.8, 0.4, 0.24, 0.2, M); g.position.set(-0.15, 1.2, s * 1.3); model.add(g); return g; });
+  const noseGear = gearLeg(0.55, 0.3, 0.2, 0.17, M); noseGear.position.set(7.3, 0.85, 0); model.add(noseGear);
+  const mains = [-1, 1].map((s) => { const g = gearLeg(0.75, 0.4, 0.22, 0.16, M); g.position.set(-1.0, 1.15, s * 1.5); model.add(g); return g; });
 
   // wing, nacelles, rotors (built once, mirrored for port)
-  const wingStow = new THREE.Group(); wingStow.position.set(0.35, 0, 0); model.add(wingStow);
-  const wingInner = new THREE.Group(); wingInner.position.set(-0.35, 0, 0); wingStow.add(wingInner);
+  const wingStow = new THREE.Group(); wingStow.position.set(1.75, 0, 0); model.add(wingStow);
+  const wingInner = new THREE.Group(); wingInner.position.set(-1.75, 0, 0); wingStow.add(wingInner);
   const blade = bladeGeometry();
   const disc = discMaterial();
   const sides = [1, -1].map((s) => { const b = buildSide(s, M, blade, disc); wingInner.add(b.side); return b; });
 
   // lights
-  const beaconTop = makeLight(new THREE.Color(6, 0.4, 0.3), 1.0, M); beaconTop.position.set(-0.9, 4.0, 0); model.add(beaconTop);
-  const beaconBot = makeLight(new THREE.Color(6, 0.4, 0.3), 1.0, M); beaconBot.position.set(-1.2, 0.68, 0); model.add(beaconBot);
-  const tailLight = makeLight(new THREE.Color(4, 4, 4), 0.8, M); tailLight.position.set(-9.15, 3.42, 0); model.add(tailLight);
+  const beaconTop = makeLight(new THREE.Color(6, 0.4, 0.3), 1.0, M); beaconTop.position.set(-0.6, 3.05, 0); model.add(beaconTop);
+  const beaconBot = makeLight(new THREE.Color(6, 0.4, 0.3), 1.0, M); beaconBot.position.set(1.5, 0.2, 0); model.add(beaconBot);
+  const tailLight = makeLight(new THREE.Color(4, 4, 4), 0.8, M); tailLight.position.set(-8.1, 2.45, 0); model.add(tailLight);
 
   // callouts
   const R = sides[0];
@@ -455,9 +476,9 @@ export function createOsprey() {
     [R.wf, [0.2, 0.35, 3.6], 'Wing + cross-shaft', 'Links both rotors'],
     [R.flaperons[1], [-0.3, 0, 5.2], 'Flaperons', 'Droop in VTOL to cut download'],
     [ramp, [-1.4, -0.4, 0], 'Rear cargo ramp', '24 troops or ~9 t cargo'],
-    [model, [-8.2, 5.5, 2.95], 'Twin fins + tailplane', 'Used in airplane mode'],
+    [model, [-7.4, 5.3, 2.5], 'Twin fins + tailplane', 'Used in airplane mode'],
     [mains[0], [0, -0.6, 0.4], 'Retractable gear', 'Tricycle, stows in sponsons'],
-    [model, [7.0, 3.1, 0], 'Two-pilot cockpit', 'Fly-by-wire controls'],
+    [model, [6.6, 2.9, 0], 'Two-pilot cockpit', 'Fly-by-wire controls'],
   ].map(([parent, p, t, s]) => { const o = callout(t, s); o.position.set(...p); o.visible = false; parent.add(o); return o; });
 
   // force arrows live in world space
@@ -502,7 +523,7 @@ export function createOsprey() {
 
     noseGear.rotation.z = -1.45 * (1 - st.gear);
     for (const m of mains) m.rotation.z = 1.5 * (1 - st.gear);
-    ramp.rotation.z = 45 * DEG * st.ramp;
+    ramp.rotation.z = 31 * DEG * st.ramp;
     opening.visible = st.ramp > 0.005;
 
     const blink = (period, phase) => ((time + phase) % period) < 0.12 ? 1 : 0.05;
