@@ -35,7 +35,7 @@ Click or drag the timeline to scrub; every state is a pure function of time.
 The sortie runs from the bow catapult to an arrested landing on the angled deck:
 
 1. Parked with the wings in 75° oversweep, then engine start and wing spread to 20°, flaps and slats down
-2. Taxi over the jet blast deflector, nose-gear kneel and launch bar, deflector up, full afterburner
+2. Taxi over the jet blast deflector, nose-gear kneel and launch bar, deflector up, full afterburner (the gear later folds into bays with doors: mains twist flat into the gloves, the nose leg folds forward)
 3. Catapult launch: 94 m stroke to about 155 kt (2.4 g), 25 kt of wind over the deck
 4. Climb-out and clean-up, then the wings sweep back on the Mach schedule; supersonic dash at 68° with a vapour cone at Mach 1
 5. Return: wings forward, run-in at 800 ft, overhead break, downwind at 600 ft with gear, flaps and hook down

@@ -291,10 +291,12 @@ function vapourMaterial() {
 
 /* -------------------------------------------------------------------- gear */
 
+// Nose gear: folds forward into the forebody, ahead of its pivot.
+const NOSE_PIVOT_Y = 1.3;
 function buildNoseGear(M) {
-  const g = new THREE.Group(); g.position.set(NOSE.x, 1.05, 0);
+  const g = new THREE.Group(); g.position.set(NOSE.x, NOSE_PIVOT_Y, 0);
   const leg = new THREE.Group(); g.add(leg);
-  const len = 1.05 - NOSE.r;
+  const len = NOSE_PIVOT_Y - NOSE.r;
   const strut = mesh(new THREE.CylinderGeometry(0.07, 0.08, len, 12), M.metal); strut.position.y = -len / 2; leg.add(strut);
   const axle = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8).rotateX(Math.PI / 2), M.metal); axle.position.y = -len; leg.add(axle);
   for (const s of [-1, 1]) { const w = wheel(NOSE.r, 0.17, M.tyre, M.metal); w.position.set(0, -len, s * 0.19); leg.add(w); }
@@ -305,18 +307,29 @@ function buildNoseGear(M) {
   return { g, leg, bar, len, indexer };
 }
 
+// Main gear (starboard; mirrored for port): the leg swings forward while the wheel twists
+// flat about the leg, so it lies in a shallow bay under the glove.
+const MAIN_PIVOT = { y: 2.12, z: 2.15 };
 function buildMainGear(M) {
-  const g = new THREE.Group(); g.position.set(MAIN.x, 1.75, 2.1);
-  const top = new THREE.Vector3(0, 0, 0), bottom = new THREE.Vector3(0, MAIN.r - 1.75, MAIN.z - 2.1);
+  const g = new THREE.Group(); g.position.set(MAIN.x, MAIN_PIVOT.y, MAIN_PIVOT.z);
+  const top = new THREE.Vector3(0, 0, 0), bottom = new THREE.Vector3(0, MAIN.r - MAIN_PIVOT.y, MAIN.z - MAIN_PIVOT.z);
   const len = top.distanceTo(bottom);
   const strut = mesh(new THREE.CylinderGeometry(0.08, 0.09, len, 12), M.metal);
   strut.position.copy(bottom).multiplyScalar(0.5);
   strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bottom).normalize());
   g.add(strut);
-  const brace = mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.1, 8), M.metal);
-  brace.position.set(0.35, -0.45, 0.05); brace.rotation.z = 0.7; g.add(brace);
-  const w = wheel(MAIN.r, 0.3, M.tyre, M.metal); w.position.copy(bottom).add(new THREE.Vector3(0, 0, 0.05)); g.add(w);
-  return g;
+  const brace = mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 8), M.metal);
+  brace.position.set(-0.32, -0.5, 0.08); brace.rotation.z = -0.65; g.add(brace);
+  const hub = new THREE.Group(); hub.position.copy(bottom); g.add(hub);
+  hub.add(wheel(MAIN.r, 0.3, M.tyre, M.metal));
+  return { g, hub, axis: bottom.clone().normalize() };
+}
+
+// A gear door hinged along its outboard edge (local z = 0), extending inboard; opens downwards.
+function gearDoor(len, width, M) {
+  const hinge = new THREE.Group();
+  hinge.add(mesh(new THREE.BoxGeometry(len, 0.03, width).translate(0, 0, -width / 2), M.skinDark));
+  return hinge;
 }
 
 /* ------------------------------------------------------------------ public */
@@ -363,7 +376,19 @@ export function createF14({ labels: withLabels = true } = {}) {
 
   // landing gear and hook
   const nose = buildNoseGear(M); model.add(nose.g);
-  const mains = [1, -1].map((s) => { const m = buildMainGear(M); m.scale.z = s; m.position.z *= s; model.add(m); return m; });
+  const mains = [1, -1].map((s) => {
+    const side = new THREE.Group(); side.scale.z = s; model.add(side); // mirror for port
+    const m = buildMainGear(M); side.add(m.g);
+    return m;
+  });
+  // gear doors: a pair under the forebody for the nose gear, one under each glove for the mains
+  const doors = [];
+  for (const s of [1, -1]) {
+    const side = new THREE.Group(); side.scale.z = s; model.add(side);
+    const nd = gearDoor(1.7, 0.3, M); nd.position.set(5.3, 0.87, 0.31); side.add(nd);
+    const md = gearDoor(2.2, 1.0, M); md.position.set(-1.3, 1.95, 2.98); side.add(md);
+    doors.push(nd, md);
+  }
   const hook = new THREE.Group(); hook.position.set(-6.6, 1.47, 0); model.add(hook);
   const HOOK_L = 2.9;
   hook.add(mesh(new THREE.BoxGeometry(HOOK_L, 0.09, 0.09).translate(-HOOK_L / 2, 0, 0), M.hookStripe));
@@ -448,15 +473,23 @@ export function createF14({ labels: withLabels = true } = {}) {
     }
 
     canopy.rotation.z = st.canopy * 22 * DEG;
-    // gear swings forward into its bays; once fully up the doors are shut, so nothing shows
-    const stowed = st.gear < 0.03;
-    nose.g.visible = !stowed;
-    nose.g.rotation.z = 1.62 * (1 - st.gear);
+    // gear cycle: doors open while the gear is below 15% travel; the legs move between 15% and 100%.
+    // Retracting, the legs fold first and the doors shut over them; extending, the reverse.
+    const doorOpen = smooth(0, 0.15, st.gear);
+    const fold = 1 - clamp01((st.gear - 0.15) / 0.85);
+    const shown = st.gear > 0.06; // once the doors are mostly shut nothing should poke through the skin
+    for (const d of doors) d.rotation.x = -85 * DEG * doorOpen;
+    nose.g.visible = shown;
+    nose.g.rotation.z = 1.6 * smooth(0, 1, fold);
     nose.leg.position.y = 0.33 * st.kneel;
-    const barDown = Math.asin(Math.min(1, (nose.len - 0.25 - 0.33 * st.kneel - 0.03) / 1.25));
+    const barDown = Math.asin(Math.min(1, (NOSE.r + 0.25 - 0.33 * st.kneel - 0.03) / 1.25));
     nose.bar.rotation.z = lerp(65 * DEG, -barDown, st.launchBar);
     nose.indexer.visible = st.gear > 0.99 && st.wow < 0.5 && st.hook > 0.5;
-    for (const m of mains) { m.visible = !stowed; m.rotation.z = 1.5 * (1 - st.gear); m.rotation.x = -0.5 * (1 - st.gear); }
+    for (const m of mains) {
+      m.g.visible = shown;
+      m.g.rotation.z = Math.PI / 2 * smooth(0, 1, fold);
+      m.hub.quaternion.setFromAxisAngle(m.axis, Math.PI / 2 * smooth(0.15, 0.85, fold));
+    }
     hook.rotation.z = (st.hook * 31 + (st.wire > 0 ? 3 : 0)) * DEG;
     brakeUp.rotation.z = st.speedbrake * 55 * DEG;
     brakeDn.rotation.z = -st.speedbrake * 50 * DEG;
