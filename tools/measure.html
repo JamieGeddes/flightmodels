@@ -2,7 +2,7 @@
 <canvas id="c"></canvas>
 <script>
 // Development aid: draws a reference-drawing view enlarged, with a grid in model metres.
-// ?a=osprey&v=sideApl|sideVtol|topApl|frontVtol|frontApl   or   ?a=f14&v=top|side|front   or   ?a=shuttle&v=top|side ; add &k=6 to zoom
+// ?a=osprey&v=sideApl|sideVtol|topApl|frontVtol|frontApl, ?a=f14&v=top|side|front, ?a=concorde&v=side|sideDroop|top|front or ?a=shuttle&v=top|side ; add &k=6 to zoom
 const SHEETS={
  osprey:{url:'/blueprints/mv22-line-drawing.svg', w:762, h:854, views:(()=>{const S=15.95, NOSE=8.88; return {
   sideApl:{crop:[30,4,316,197], toModel:(u,v)=>[NOSE+(u-308)/S,(169-v)/S], ax:['x','y']},
@@ -15,6 +15,12 @@ const SHEETS={
   top:{crop:[25,40,300,305], toModel:(u,v)=>[(u-161.75)/S, NOSE-(v-48)/S], ax:['z','x']},
   side:{crop:[272,208,542,292], toModel:(u,v)=>[NOSE-(u-286)/S, 1.185+(273-v)/S], ax:['x','y']},
   front:{crop:[255,64,517,138], toModel:(u,v)=>[-(u-386)/12.4, 2.2+(107.4-v)/12.4], ax:['z','y']},
+ };})()},
+ concorde:{url:'/blueprints/concorde-three-view.png', w:2004, h:1297, views:(()=>{const S=21.29, NOSE=37.25; return {
+  side:{crop:[8,15,1345,292], toModel:(u,v)=>[NOSE-(u-25)/S,(282-v)/S], ax:['x','y']},
+  sideDroop:{crop:[8,300,1345,627], toModel:(u,v)=>[NOSE-(u-25)/S,(617-v)/S], ax:['x','y']},
+  top:{crop:[8,690,1345,1285], toModel:(u,v)=>[NOSE-(u-24)/S,(v-996)/S], ax:['x','z']},
+  front:{crop:[1415,12,1990,292], toModel:(u,v)=>[-(u-1702.5)/S,(282-v)/S], ax:['z','y']},
  };})()},
  shuttle:{url:'/blueprints/shuttle-four-view.png', w:3000, h:2100, views:(()=>{const S=45.7, NOSE=24.0; return {
   top:{crop:[1150,110,2900,1245], toModel:(u,v)=>[NOSE+(u-2879)/S, (v-676.5)/S], ax:['x','z']},
