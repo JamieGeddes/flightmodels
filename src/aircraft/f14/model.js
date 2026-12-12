@@ -448,12 +448,15 @@ export function createF14({ labels: withLabels = true } = {}) {
     }
 
     canopy.rotation.z = st.canopy * 22 * DEG;
+    // gear swings forward into its bays; once fully up the doors are shut, so nothing shows
+    const stowed = st.gear < 0.03;
+    nose.g.visible = !stowed;
     nose.g.rotation.z = 1.62 * (1 - st.gear);
     nose.leg.position.y = 0.33 * st.kneel;
     const barDown = Math.asin(Math.min(1, (nose.len - 0.25 - 0.33 * st.kneel - 0.03) / 1.25));
     nose.bar.rotation.z = lerp(65 * DEG, -barDown, st.launchBar);
     nose.indexer.visible = st.gear > 0.99 && st.wow < 0.5 && st.hook > 0.5;
-    for (const m of mains) { m.rotation.z = 1.5 * (1 - st.gear); m.rotation.x = -0.5 * (1 - st.gear); }
+    for (const m of mains) { m.visible = !stowed; m.rotation.z = 1.5 * (1 - st.gear); m.rotation.x = -0.5 * (1 - st.gear); }
     hook.rotation.z = (st.hook * 31 + (st.wire > 0 ? 3 : 0)) * DEG;
     brakeUp.rotation.z = st.speedbrake * 55 * DEG;
     brakeDn.rotation.z = -st.speedbrake * 50 * DEG;
