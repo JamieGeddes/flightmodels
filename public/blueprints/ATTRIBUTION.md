@@ -56,3 +56,13 @@ embedded raster image, which the drawing was traced over. That layer has been
 removed; the visible line drawing is unchanged. This modified file is likewise
 licensed CC BY-SA 3.0. The demo displays cropped regions of it (one view at a
 time), scaled and tinted, as a reference overlay.
+
+`sr71-three-view.png`
+
+- Title: Lockheed SR-71A 3view (top, front and side views)
+- Author: United States Air Force
+- Source: https://commons.wikimedia.org/wiki/File:Lockheed_SR-71A_3view.png
+- Licence: Public domain (work of the US federal government, US Air Force)
+
+The file is unmodified. The demo displays cropped regions of it (one view at a
+time), scaled and tinted, as a reference overlay.
