@@ -24,4 +24,13 @@ export const AIRCRAFT = [
     image: 'menu/f14.jpg',
     load: () => import('./f14/index.js'),
   },
+  {
+    id: 'ss2',
+    name: 'SpaceShipTwo',
+    short: 'Feathered re-entry',
+    blurb: 'Air-launched rocket plane: folds its tail up 60° to fall back from space like a shuttlecock, then glides home.',
+    facts: [['Powered flight', '2013'], ['Apogee', '≈ 87 km'], ['Top speed', 'Mach 2.9']],
+    image: 'menu/ss2.jpg',
+    load: () => import('./ss2/index.js'),
+  },
 ];
