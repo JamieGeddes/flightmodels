@@ -1,12 +1,8 @@
 import * as THREE from 'three';
-import { Sky } from 'three/addons/objects/Sky.js';
-import { glowTexture } from './osprey.js';
+import { rng } from '../../core/math.js';
+import { glowTexture, canvasTex } from '../../core/geometry.js';
+import { createSkyAndLights } from '../../core/environment.js';
 
-const DEG = Math.PI / 180;
-
-function rng(seed) {
-  return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
 function hash2(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, y) {
   const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
@@ -15,15 +11,6 @@ function vnoise(x, y) {
   return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
 }
 function fbm(x, y) { let s = 0, a = 0.5; for (let i = 0; i < 5; i++) { s += a * vnoise(x, y); x *= 2.03; y *= 2.03; a *= 0.5; } return s; }
-
-function canvasTex(size, draw, repeat) {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  draw(c.getContext('2d'), size);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
-  return t;
-}
 
 function concrete(g, S, base = 150) {
   g.fillStyle = `rgb(${base},${base},${base - 4})`; g.fillRect(0, 0, S, S);
@@ -302,30 +289,9 @@ function createDust(scene) {
 /* ---------------------------------------------------------------- public */
 
 export function createWorld(renderer, scene) {
-  const sunDir = new THREE.Vector3().setFromSphericalCoords(1, (90 - 30) * DEG, 135 * DEG);
   const existing = new Set(scene.children);
-
-  const makeSky = (scale) => {
-    const s = new Sky(); s.scale.setScalar(scale);
-    const u = s.material.uniforms;
-    u.turbidity.value = 3.5; u.rayleigh.value = 1.1; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.85;
-    u.sunPosition.value.copy(sunDir);
-    return s;
-  };
-  scene.add(makeSky(40000));
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene(); envScene.add(makeSky(1000));
-  scene.environment = pmrem.fromScene(envScene, 0, 0.1, 3000).texture;
-  scene.environmentIntensity = 0.6;
+  const env = createSkyAndLights(renderer, scene);
   scene.fog = new THREE.FogExp2(0xb4c6d6, 0.000105);
-
-  const hemi = new THREE.HemisphereLight(0xc4dcff, 0x56603e, 0.55); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0dc, 3.3);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 600 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
-  scene.add(sun, sun.target);
 
   const gmat = groundMaterial();
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(13000, 13000).rotateX(-Math.PI / 2), gmat);
@@ -339,11 +305,8 @@ export function createWorld(renderer, scene) {
   const fog = scene.fog;
 
   return {
-    sunDir, dust,
-    update(cg) {
-      sun.target.position.copy(cg);
-      sun.position.copy(cg).addScaledVector(sunDir, 300);
-    },
+    sunDir: env.sunDir, dust,
+    update(cg) { env.follow(cg); },
     resize() { dust.material.uniforms.uScale.value = window.innerHeight; },
     setVisible(v) { for (const o of scenery) o.visible = v; scene.fog = v ? fog : null; },
   };

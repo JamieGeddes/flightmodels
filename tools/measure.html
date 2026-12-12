@@ -1,20 +1,27 @@
 <!DOCTYPE html><html><body style="margin:0;background:#fff">
 <canvas id="c"></canvas>
 <script>
-// ?v=sideApl|topApl|frontVtol|sideVtol ; draws drawing with model-metre grid
-const S=15.95, NOSE=8.88;
-const V={
- sideApl:{crop:[30,4,316,197], toModel:(u,v)=>[NOSE+(u-308)/S,(169-v)/S], ax:['x','y']},
- sideVtol:{crop:[420,55,704,176], toModel:(u,v)=>[NOSE-(u-426.75)/S,(169-v)/S], ax:['x','y']},
- topApl:{crop:[52,430,340,854], toModel:(u,v)=>[NOSE+(u-332.75)/S,(v-642.6)/S], ax:['x','z']},
- frontVtol:{crop:[382,263,762,383], toModel:(u,v)=>[-(u-565.6)/S,(377-v)/S], ax:['z','y']},
- frontApl:{crop:[0,229,380,401], toModel:(u,v)=>[-(u-205.5)/S,(377-v)/S], ax:['z','y']},
+// Development aid: draws a reference-drawing view enlarged, with a grid in model metres.
+// ?a=osprey&v=sideApl|sideVtol|topApl|frontVtol|frontApl   or   ?a=f14&v=top|side|front ; add &k=6 to zoom
+const SHEETS={
+ osprey:{url:'/blueprints/mv22-line-drawing.svg', w:762, h:854, views:(()=>{const S=15.95, NOSE=8.88; return {
+  sideApl:{crop:[30,4,316,197], toModel:(u,v)=>[NOSE+(u-308)/S,(169-v)/S], ax:['x','y']},
+  sideVtol:{crop:[420,55,704,176], toModel:(u,v)=>[NOSE-(u-426.75)/S,(169-v)/S], ax:['x','y']},
+  topApl:{crop:[52,430,340,854], toModel:(u,v)=>[NOSE+(u-332.75)/S,(v-642.6)/S], ax:['x','z']},
+  frontVtol:{crop:[382,263,762,383], toModel:(u,v)=>[-(u-565.6)/S,(377-v)/S], ax:['z','y']},
+  frontApl:{crop:[0,229,380,401], toModel:(u,v)=>[-(u-205.5)/S,(377-v)/S], ax:['z','y']},
+ };})()},
+ f14:{url:'/blueprints/f14-three-view.png', w:574, h:385, views:(()=>{const S=13.0, NOSE=9.6; return {
+  top:{crop:[25,40,300,305], toModel:(u,v)=>[(u-161.75)/S, NOSE-(v-48)/S], ax:['z','x']},
+  side:{crop:[272,208,542,292], toModel:(u,v)=>[NOSE-(u-286)/S, 1.185+(273-v)/S], ax:['x','y']},
+  front:{crop:[255,64,517,138], toModel:(u,v)=>[-(u-386)/12.4, 2.2+(107.4-v)/12.4], ax:['z','y']},
+ };})()},
 };
-const p=new URLSearchParams(location.search), v=V[p.get('v')||'sideApl'], K=+(p.get('k')||5);
+const p=new URLSearchParams(location.search), sheet=SHEETS[p.get('a')||'osprey'], v=sheet.views[p.get('v')||Object.keys(sheet.views)[0]], K=+(p.get('k')||5);
 const [x0,y0,x1,y1]=v.crop, c=document.getElementById('c'), g=c.getContext('2d');
 c.width=(x1-x0)*K; c.height=(y1-y0)*K;
-const img=new Image(); img.src='/blueprints/mv22-line-drawing.svg';
-img.onload=()=>{ g.drawImage(img,-x0*K,-y0*K,762*K,854*K);
+const img=new Image(); img.src=sheet.url;
+img.onload=()=>{ g.imageSmoothingEnabled=false; g.drawImage(img,-x0*K,-y0*K,sheet.w*K,sheet.h*K);
  g.font='11px monospace';
  // grid: invert toModel numerically by scanning
  for(let px=0;px<c.width;px++){const [a]=v.toModel(x0+px/K,y0), [b]=v.toModel(x0+(px+1)/K,y0);
