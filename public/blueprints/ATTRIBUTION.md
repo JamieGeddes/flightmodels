@@ -21,6 +21,28 @@ time), scaled and tinted, as a reference overlay.
 The file is unmodified. The demo displays cropped regions of it (one view at a
 time), scaled and tinted, as a reference overlay.
 
+`concorde-three-view.png`
+
+- Title: Concorde v1.0 (schematics of Concorde: side, top, front, section)
+- Author: Julien.scavini
+- Source: https://commons.wikimedia.org/wiki/File:Concorde_v1.0.png
+- Licence: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0),
+  https://creativecommons.org/licenses/by-sa/3.0/
+
+The file is unmodified. The demo displays cropped regions of it (one view at a
+time), scaled and tinted, as a reference overlay. Any adapted version of the
+drawing that is shared must carry the same licence.
+
+`shuttle-four-view.png`
+
+- Title: STS orbiter 4-view diagram (EG-0076-07)
+- Author: NASA Dryden Flight Research Center
+- Source: https://commons.wikimedia.org/wiki/File:STS_orbiter_4-view_diagram_(EG-0076-07).png
+- Licence: Public domain (work of the US federal government, NASA)
+
+The file is unmodified. The demo displays cropped regions of it (one view at a
+time), scaled and tinted, as a reference overlay.
+
 `ss2-three-view.svg`
 
 - Title: SS2 Orthos (three-view of SpaceShipTwo)

@@ -222,6 +222,51 @@ body.menu-mode .brand, body.menu-mode .panel, body.menu-mode .legend, body.menu-
 .debug-alt b { font: 600 12px var(--mono); color: var(--amber); }
 .debug-alt input { width: 100%; margin: 8px 0 2px; accent-color: var(--amber); }
 
+/* Concorde nose, trim and CG instruments */
+.mode[data-mode='SUPERSONIC'] { color: #06180a; background: var(--green); }
+.mode[data-mode='SUBSONIC'] { color: #04171a; background: var(--cyan); }
+.mode[data-mode='TAXI · T/O'], .mode[data-mode='LANDING'] { color: #1b1203; background: var(--amber); }
+.mode[data-mode='MOVING'], .mode[data-mode='PARKED'] { color: #fff; background: #7b6cf6; }
+.nose-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+.nose-wrap .dial-val { top: 2px; bottom: auto; right: 4px; }
+.dial-visor { fill: rgba(150, 190, 210, 0.55); stroke: #dfe6ea; stroke-width: 1; }
+.dial-screen { stroke: rgba(255, 255, 255, 0.25); stroke-width: 3; stroke-linecap: round; }
+.dial-screen.lit { stroke: var(--cyan); }
+.dial-tick.dim { stroke: rgba(255, 255, 255, 0.16); stroke-dasharray: 3 3; }
+.detents { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
+.detents span { font: 600 9.5px var(--mono); letter-spacing: 0.04em; text-align: center; padding: 4px 0; border-radius: 6px; color: var(--muted); background: rgba(255, 255, 255, 0.04); transition: all 0.3s; }
+.detents span.on { color: #1b1203; background: var(--amber); }
+.trim-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 8px; }
+.tankbar { position: relative; height: 26px; border-radius: 7px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.tankbar i { position: absolute; inset: 0 auto 0 0; background: rgba(255, 181, 71, 0.45); transition: width 0.2s; }
+.tankbar span { position: relative; display: block; padding: 6px 8px; font: 600 9.5px var(--mono); letter-spacing: 0.03em; color: var(--text); }
+.cgval b { font: 650 18px var(--mono); font-variant-numeric: tabular-nums; }
+.cgval em { font: normal 10.5px var(--mono); color: var(--muted); margin-left: 3px; }
+#cgChart { display: block; margin-top: 6px; }
+
+/* Space Shuttle instruments */
+.mode[data-mode='ENTRY'], .mode[data-mode='APPROACH'] { color: #04171a; background: var(--cyan); }
+.mode[data-mode='BLACKOUT'] { color: #fff; background: #c2457a; }
+.mode[data-mode='ROLL REVERSAL'], .mode[data-mode='HAC'] { color: #1b1203; background: var(--amber); }
+.mode[data-mode='TAEM'], .mode[data-mode='TAEM SUBSONIC'] { color: #fff; background: #7b6cf6; }
+.mode[data-mode='PRE-FLARE'], .mode[data-mode='GEAR DOWN'], .mode[data-mode='ROLLOUT'], .mode[data-mode='WHEELS STOP'] { color: #06180a; background: var(--green); }
+.att-dial { width: 100%; height: auto; display: block; margin-top: 4px; overflow: visible; }
+.att-horizon { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
+.att-belly { fill: #2a2d31; }
+.att-vel { stroke: rgba(255, 181, 71, 0.75); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.att-vel-head { fill: rgba(255, 181, 71, 0.85); }
+.att-arc { fill: none; stroke: var(--cyan); stroke-width: 1.5; }
+.att-val { fill: var(--text); font: 600 11px var(--mono); letter-spacing: 0.04em; }
+.heat-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 6px; font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; }
+.heat-row b { font: 650 12px var(--mono); color: var(--text); min-width: 58px; text-align: right; }
+.heat-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.heat-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #ffb547, #ff6a3d 60%, #ff4f8b); }
+.readouts.three { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.readouts.three div { padding: 6px 8px; }
+.readouts.three b { font-size: 15px; }
+.readouts b.small { font-size: 11.5px; padding-top: 3px; }
+.readouts b.warn { color: #ff7fae; }
+
 /* SpaceShipTwo feather instruments */
 .mode[data-mode='LOCKED'] { color: #c9d3da; background: rgba(255, 255, 255, 0.12); }
 .mode[data-mode='UNLOCKED'] { color: #1b1203; background: var(--amber); }
