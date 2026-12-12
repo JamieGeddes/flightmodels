@@ -24,4 +24,13 @@ export const AIRCRAFT = [
     image: 'menu/f14.jpg',
     load: () => import('./f14/index.js'),
   },
+  {
+    id: 'concorde',
+    name: 'Concorde',
+    short: 'Supersonic airliner',
+    blurb: 'Droops its nose to see the runway, relights its reheat for Mach 2 and pumps fuel aft to stay in trim.',
+    facts: [['First flight', '1969'], ['Length', '61.7 m'], ['Cruise', 'Mach 2.02']],
+    image: 'menu/concorde.jpg',
+    load: () => import('./concorde/index.js'),
+  },
 ];
