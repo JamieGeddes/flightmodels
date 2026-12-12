@@ -9,6 +9,7 @@ import { createOsprey } from './osprey.js';
 import { buildTimeline, smooth, clamp01 } from './timeline.js';
 import { createUI } from './ui.js';
 import { createAudio } from './audio.js';
+import { createBlueprint } from './blueprint.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -40,11 +41,13 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enabled = false; controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.minDistance = 8; controls.maxDistance = 400; controls.enablePan = false;
 
+let blueprint = null;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h); composer.setSize(w, h); labelRenderer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   world.resize();
+  blueprint?.resize();
 }
 window.addEventListener('resize', resize);
 resize();
@@ -124,11 +127,21 @@ const handlers = {
   },
 };
 const ui = createUI(TL, handlers);
+blueprint = createBlueprint({ renderer, scene, world, osprey, TL });
+async function toggleBlueprint() {
+  if (!blueprint.state.active) { S.playing = false; S.stow = S.stowTarget = 0; S.pendingPlay = false; controls.enabled = false; }
+  const on = await blueprint.toggle();
+  if (!on) { controls.enabled = S.cam === 'orbit'; }
+}
+document.getElementById('btnBlueprint').addEventListener('click', toggleBlueprint);
+document.getElementById('bpClose').addEventListener('click', toggleBlueprint);
 
-renderer.domElement.addEventListener('pointerdown', () => { if (S.cam !== 'orbit') setCam('orbit'); });
+renderer.domElement.addEventListener('pointerdown', () => { if (!blueprint.state.active && S.cam !== 'orbit') setCam('orbit'); });
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
+  if (k === 'b' || (k === 'escape' && blueprint.state.active)) { toggleBlueprint(); return; }
+  if (blueprint.state.active) return;
   if (k === ' ') { e.preventDefault(); handlers.togglePlay(); }
   else if (k === 'arrowright') seek(S.t + 5);
   else if (k === 'arrowleft') seek(S.t - 5);
@@ -152,6 +165,11 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
   elapsed += dt;
+  if (blueprint.state.active) {
+    blueprint.render();
+    labelRenderer.render(scene, blueprint.state.camera);
+    return;
+  }
 
   if (S.stow !== S.stowTarget) {
     const step = dt / 10;

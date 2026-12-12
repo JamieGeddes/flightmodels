@@ -303,6 +303,7 @@ function createDust(scene) {
 
 export function createWorld(renderer, scene) {
   const sunDir = new THREE.Vector3().setFromSphericalCoords(1, (90 - 30) * DEG, 135 * DEG);
+  const existing = new Set(scene.children);
 
   const makeSky = (scale) => {
     const s = new Sky(); s.scale.setScalar(scale);
@@ -334,6 +335,8 @@ export function createWorld(renderer, scene) {
   buildTrees(scene);
   buildClouds(scene);
   const dust = createDust(scene);
+  const scenery = scene.children.filter((o) => !existing.has(o) && !o.isLight);
+  const fog = scene.fog;
 
   return {
     sunDir, dust,
@@ -342,5 +345,6 @@ export function createWorld(renderer, scene) {
       sun.position.copy(cg).addScaledVector(sunDir, 300);
     },
     resize() { dust.material.uniforms.uScale.value = window.innerHeight; },
+    setVisible(v) { for (const o of scenery) o.visible = v; scene.fog = v ? fog : null; },
   };
 }

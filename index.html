@@ -68,11 +68,35 @@
         <button data-cam="cinematic" title="1">Cinematic</button><button data-cam="chase" title="2">Chase</button><button data-cam="orbit" title="3: drag to orbit, scroll to zoom">Orbit</button>
       </div>
       <div class="group"><span class="glabel">Overlay</span>
-        <button data-toggle="labels" title="L">Labels</button><button data-toggle="forces" title="F">Forces</button><button data-toggle="sound" title="M">Sound</button>
+        <button data-toggle="labels" title="L">Labels</button><button data-toggle="forces" title="F">Forces</button><button data-toggle="sound" title="M">Sound</button><button id="btnBlueprint" title="B: compare the model with a reference drawing">Blueprint</button>
       </div>
       <div class="group"><button id="btnStow" title="S: available when parked with rotors stopped">Stow wing</button></div>
     </div>
   </footer>
+
+  <aside class="panel bp-panel" id="bpPanel">
+    <div class="bp-head">
+      <div><div class="eyebrow">Likeness check</div><h3>Blueprint overlay</h3></div>
+      <button id="bpClose" title="B or Esc">Exit</button>
+    </div>
+    <div class="bp-label">View</div>
+    <div class="bp-views"></div>
+    <div class="bp-label">Model display</div>
+    <div class="bp-row">
+      <button data-bpdisplay="shaded">Shaded</button><button data-bpdisplay="silhouette">Silhouette</button><button data-bpdisplay="wireframe">Wireframe</button>
+    </div>
+    <label class="bp-slider"><span>Drawing opacity</span><b id="bpOpacityV"></b><input id="bpOpacity" type="range" min="0" max="1" step="0.01" value="0.85"></label>
+    <div class="bp-label">Drawing alignment <small>(this view)</small></div>
+    <label class="bp-slider"><span>Offset across</span><b id="bpDxV"></b><input id="bpDx" type="range" min="-2" max="2" step="0.01"></label>
+    <label class="bp-slider"><span>Offset up</span><b id="bpDyV"></b><input id="bpDy" type="range" min="-2" max="2" step="0.01"></label>
+    <label class="bp-slider"><span>Scale</span><b id="bpScaleV"></b><input id="bpScale" type="range" min="90" max="110" step="0.1"></label>
+    <div class="bp-row">
+      <button id="bpReset">Reset view</button><button id="bpRefit">Re-frame</button><button id="bpCopy">Copy calibration</button>
+    </div>
+    <div class="bp-cursor"><span>Cursor (model)</span><b id="bpCursor">move over the view</b></div>
+    <p class="bp-hint">Scroll to zoom, drag to pan.</p>
+    <p class="bp-credit">Reference drawing: <a href="https://commons.wikimedia.org/wiki/File:Bell_Boeing_MV-22_Osprey_line_drawing.svg" target="_blank" rel="noopener">“Bell Boeing MV-22 Osprey line drawing”</a> by Jetijones, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, via Wikimedia Commons. Cropped, tinted and scaled for display.</p>
+  </aside>
 
   <div class="legend" id="legend">
     <span><i style="background:#5fd4e6"></i>Rotor thrust</span>
