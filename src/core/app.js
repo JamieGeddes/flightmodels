@@ -7,23 +7,34 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { smooth } from './math.js';
 import { createShell } from './shell.js';
 import { createBlueprint } from './blueprint.js';
+import { addLogDepthToShaders } from './logdepth.js';
+import { createAltitudeDebug } from './debug.js';
 
 /*
  * Generic player for a flight-model package. A package's default export is
- *   { id, name, title, tagline, loading, legend: [[css colour, label]], action?, create(ctx) }
+ *   { id, name, title, tagline, loading, legend: [[css colour, label]], exposure?, logDepth?, action?, create(ctx) }
+ * logDepth: true uses a logarithmic depth buffer, for scenes from 0.5 m to 1,000+ km (see logdepth.js).
  * and create({ renderer, scene, instrumentsEl, controlsEl }) returns
  *   TL          timeline: { total, phases, state(t), timeScale?(t) }; every quantity is a pure function of time
  *   aircraft    { root, forces, update(st, dt, time, opts) }
- *   world       { update(cg, st, dt, time), resize(), setVisible(v) }
+ *   world       { update(cg, st, dt, time), resize(), setVisible(v), sky? }
  *   audio       { enable(), disable(), update(st, dist, playing) }
  *   instruments { update(st, S) }
- *   camera      { keys: [[t, [forward, up, right]]], chase: [f, u, r], cgHeight, clamp?(pos, st), minDistance?, maxDistance? }
+ *   camera      { keys: [[t, [forward, up, right]]], chase: [f, u, r], cgHeight, clamp?(pos, st), minDistance?, maxDistance?, near?, far? }
  *   blueprint?  reference-drawing config, see blueprint.js
  *   beforeUpdate?(st, dt, S), afterUpdate?(st, dt, S, elapsed)
  * The optional action (e.g. the Osprey's wing stow) animates S.action from 0 to 1 while paused.
+ * world.sky is the object from createSkyAndLights (environment.js); its update(camera) runs every frame
+ * once the camera is placed, keeping the sky dome on the camera and adapting sky, fog and Earth to altitude.
+ * camera.near and camera.far set the clipping planes in metres (default 0.5 and 90,000).
+ * ?altitude=<metres> in the URL lifts the aircraft by that much and shows a slider to change it,
+ * with log depth on and a far plane of at least 400 km, to try the sky without a high-flying aircraft.
  */
 export function startApp(pkg) {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  const altParam = new URLSearchParams(location.search).get('altitude');
+  const debugAlt = altParam === null ? null : createAltitudeDebug(Number(altParam) || 0);
+  const logDepth = !!pkg.logDepth || !!debugAlt;
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', logarithmicDepthBuffer: logDepth });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -37,6 +48,10 @@ export function startApp(pkg) {
   const P = pkg.create({ renderer, scene, instrumentsEl: document.getElementById('instruments'), controlsEl: document.getElementById('modelControls') });
   const { TL, aircraft, world, audio, instruments } = P;
   scene.add(aircraft.root, aircraft.forces);
+  camera.near = P.camera.near ?? 0.5;
+  camera.far = debugAlt ? Math.max(P.camera.far ?? 0, 400000) : P.camera.far ?? 90000;
+  camera.updateProjectionMatrix();
+  if (logDepth) addLogDepthToShaders(scene);
 
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, rt);
@@ -199,6 +214,7 @@ export function startApp(pkg) {
 
     aircraft.update(st, simDt, elapsed, { action: S.action, labels: S.labels, forces: S.forces });
     P.cgOf(st, cg);
+    if (debugAlt) { aircraft.root.position.y += debugAlt.value; aircraft.forces.position.y = debugAlt.value; cg.y += debugAlt.value; }
     world.update(cg, st, simDt, elapsed);
     P.afterUpdate?.(st, simDt, S, elapsed);
 
@@ -217,6 +233,7 @@ export function startApp(pkg) {
       }
     }
     lastCg.copy(cg);
+    world.sky?.update(camera);
 
     audio.update(st, camera.position.distanceTo(cg), S.playing);
     shell.update(st, S);
