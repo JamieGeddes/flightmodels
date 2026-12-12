@@ -91,7 +91,7 @@ export function createWorld(renderer, scene, aircraft) {
   const existing = new Set(scene.children);
   const env = createSkyAndLights(renderer, scene, {
     elevation: 34, azimuth: 205, turbidity: 2.6, rayleigh: 1.4, mie: 0.003, mieG: 0.86,
-    envIntensity: 0.75, hemiSky: 0xc8dcf2, hemiGround: 0x1f3442, hemiIntensity: 0.5, sunIntensity: 3.4, shadowSize: 34, shadowMap: 4096,
+    envIntensity: 0.75, hemiSky: 0xc8dcf2, hemiGround: 0x1f3442, hemiIntensity: 0.5, sunIntensity: 3.4, shadowSize: 34, shadowMap: 4096, groundRadius: 45000,
   });
   scene.fog = new THREE.FogExp2(0xa9bfd0, 0.000055);
 
@@ -107,7 +107,7 @@ export function createWorld(renderer, scene, aircraft) {
   let steamAcc = 0, smokeAcc = 0;
 
   return {
-    sunDir: env.sunDir, carrier,
+    sunDir: env.sunDir, carrier, sky: env,
     update(cg, st, dt, time) {
       env.follow(cg, 400);
       ocean.update(cg, time, [{ x: st.shipX, z: 0 }, { x: st.shipX + ESCORT.x, z: ESCORT.z }]);

@@ -290,7 +290,7 @@ function createDust(scene) {
 
 export function createWorld(renderer, scene) {
   const existing = new Set(scene.children);
-  const env = createSkyAndLights(renderer, scene);
+  const env = createSkyAndLights(renderer, scene, { groundRadius: 6500 });
   scene.fog = new THREE.FogExp2(0xb4c6d6, 0.000105);
 
   const gmat = groundMaterial();
@@ -305,7 +305,7 @@ export function createWorld(renderer, scene) {
   const fog = scene.fog;
 
   return {
-    sunDir: env.sunDir, dust,
+    sunDir: env.sunDir, dust, sky: env,
     update(cg) { env.follow(cg); },
     resize() { dust.material.uniforms.uScale.value = window.innerHeight; },
     setVisible(v) { for (const o of scenery) o.visible = v; scene.fog = v ? fog : null; },

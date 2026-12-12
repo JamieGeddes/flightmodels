@@ -215,3 +215,9 @@ body.menu-mode .brand, body.menu-mode .panel, body.menu-mode .legend, body.menu-
   .menu-head, .mcard { animation: none; }
   .mcard, .mcard-art img, .mcard-go svg { transition: none; }
 }
+
+/* debug altitude slider (?altitude=<metres>) */
+.debug-alt { top: 22px; left: 50%; transform: translateX(-50%); width: 320px; padding: 10px 14px 8px; z-index: 5; }
+.debug-alt label { display: flex; justify-content: space-between; align-items: baseline; }
+.debug-alt b { font: 600 12px var(--mono); color: var(--amber); }
+.debug-alt input { width: 100%; margin: 8px 0 2px; accent-color: var(--amber); }
