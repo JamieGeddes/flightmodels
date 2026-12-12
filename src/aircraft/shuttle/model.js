@@ -19,20 +19,25 @@ const CHUTE_AT = { x: D(-35.6), y: 9.5 };              // drag chute housing at 
 // Thermal protection: black tiles where the surface faces down (and around the windows), white tiles and
 // blankets on top, grey reinforced carbon-carbon on the nose cap and leading edges. Tile joints are drawn
 // procedurally in object space. uHeat and uFlow make the surfaces facing the oncoming air glow during entry.
+// The orbiter's frame comes from the camera-relative position (uViewToModel, set per frame by createShuttle),
+// never from world coordinates: thousands of km from the origin, float32 world positions are too coarse and
+// the tile and window masks flicker.
 function tpsMaterial(shared) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, shared);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObjP; varying vec3 vObjN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjP = (modelMatrix * vec4(transformed, 1.0)).xyz; vObjN = normal;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vObjP; varying vec3 vObjN; uniform mat4 uViewToModel;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vObjP = (uViewToModel * (modelViewMatrix * vec4(transformed, 1.0))).xyz;
+        vObjN = mat3(uViewToModel) * transformedNormal;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vObjP; varying vec3 vObjN;
-        uniform mat4 uModelInv; uniform float uHeat; uniform vec3 uFlow;
+        uniform float uHeat; uniform vec3 uFlow;
         float th(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 P = (uModelInv * vec4(vObjP, 1.0)).xyz;   // position in the orbiter's own frame
+        vec3 P = vObjP;                                  // position in the orbiter's own frame
         vec3 N = normalize(vObjN);
         float black = smoothstep(-0.12, -0.42, N.y);
         black = max(black, step(${D(-7.0).toFixed(2)}, P.x) * step(P.x, ${D(-4.4).toFixed(2)}) * step(5.6, P.y) * step(-0.3, N.y)); // window surround
@@ -63,7 +68,7 @@ function tpsMaterial(shared) {
 }
 
 function makeMaterials() {
-  const shared = { uModelInv: { value: new THREE.Matrix4() }, uHeat: { value: 0 }, uFlow: { value: new THREE.Vector3(1, 0, 0) } };
+  const shared = { uViewToModel: { value: new THREE.Matrix4() }, uHeat: { value: 0 }, uFlow: { value: new THREE.Vector3(1, 0, 0) } };
   return {
     shared,
     tps: tpsMaterial(shared),
@@ -363,6 +368,13 @@ export function createShuttle({ labels: withLabels = true } = {}) {
   const chute = buildChute(M); root.add(chute.group);
   const plasma = buildPlasma(); bankG.add(plasma.group);
 
+  // camera space to the orbiter's frame, for the tile shader; worked out in double precision just before drawing
+  const modelInv = new THREE.Matrix4();
+  const setViewToModel = (renderer, scene, camera) => {
+    M.shared.uViewToModel.value.multiplyMatrices(modelInv.copy(model.matrixWorld).invert(), camera.matrixWorld);
+  };
+  model.traverse((o) => { if (o.material === M.tps) o.onBeforeRender = setViewToModel; });
+
   // reaction control jets: forward module in the nose, aft modules in the OMS pods
   const rcsJets = [];
   const jet = (x, y, z, size) => { const s = makeLight(0xd6e8ff, size, M.glow); s.position.set(x, y, z); s.material.opacity = 0; model.add(s); rcsJets.push(s); };
@@ -397,8 +409,13 @@ export function createShuttle({ labels: withLabels = true } = {}) {
   const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
   const wheelLocal = new THREE.Vector3();
   let lastBank = 0, rollRate = 0;
+  // animation clock for the plasma, jets and chute: follows real time while playing and stops when paused
+  let anim = 0, lastTime = null;
 
-  function update(st, dt, time, o = {}) {
+  function update(st, dt, wallTime, o = {}) {
+    if (dt > 0 && lastTime !== null) anim += Math.min(wallTime - lastTime, 0.05);
+    lastTime = wallTime;
+    const time = anim;
     const alpha = st.pitch - st.gamma;
     root.position.set(st.pos.x, st.alt, st.pos.z);
     root.rotation.y = st.heading;
@@ -430,7 +447,6 @@ export function createShuttle({ labels: withLabels = true } = {}) {
 
     // heating glow and the plasma sheath
     root.updateMatrixWorld(true);
-    M.shared.uModelInv.value.copy(model.matrixWorld).invert();
     M.shared.uHeat.value = st.plasma > 0 ? Math.min(1, st.heat * 1.15) * smooth(1800, 4000, st.v) : 0;
     M.shared.uFlow.value.set(Math.cos(alpha), -Math.sin(alpha), 0); // the oncoming air, in the orbiter's frame
     plasma.group.visible = st.plasma > 0.01;
