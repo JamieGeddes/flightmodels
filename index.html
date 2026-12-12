@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V-22 Osprey · Tiltrotor flight modes</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <header class="brand">
+    <div class="eyebrow">Interactive explainer</div>
+    <h1>V-22 Osprey</h1>
+    <p>How a tiltrotor takes off like a helicopter and cruises like an aeroplane</p>
+  </header>
+
+  <section class="panel phase-card" id="phaseCard">
+    <div class="phase-head">
+      <span class="phase-idx"><b id="phaseNum">01</b> / 08</span>
+      <div class="phase-bar"><i id="phaseProg"></i></div>
+    </div>
+    <h2 id="phaseName"></h2>
+    <p id="phaseText"></p>
+    <div class="phase-fact" id="phaseFact"></div>
+  </section>
+
+  <aside class="panel instruments">
+    <div class="inst-head">
+      <span class="label">Nacelle angle</span>
+      <span class="mode" id="modeBadge" data-mode="VTOL">VTOL MODE</span>
+    </div>
+    <div class="dial-wrap">
+      <svg id="dial" viewBox="-10 0 200 130"></svg>
+      <div class="dial-val" id="nacVal">90.0°</div>
+    </div>
+    <div class="readouts">
+      <div><span>Airspeed</span><b id="rIas">0</b><em>kt</em></div>
+      <div><span>Altitude</span><b id="rAlt">0</b><em>ft</em></div>
+      <div><span>Rotor</span><b id="rNr">0</b><em>% Nr</em></div>
+      <div><span>Pitch</span><b id="rPitch">0</b><em></em></div>
+      <div><span>Gear</span><b id="rGear">DOWN</b><em></em></div>
+      <div><span>Flaperons</span><b id="rFlap">0°</b><em></em></div>
+    </div>
+    <div class="inst-head sub"><span class="label">Conversion corridor</span><span class="axis">nacelle ° vs airspeed kt</span></div>
+    <canvas id="corridor"></canvas>
+  </aside>
+
+  <footer class="panel controls">
+    <div class="tl-row">
+      <button class="icon" id="btnRestart" title="Restart (R)">
+        <svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg>
+      </button>
+      <button class="icon play" id="btnPlay" data-state="playing" title="Play / pause (Space)">
+        <svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15L19.5 12z"/></svg>
+      </button>
+      <div class="tl">
+        <div class="tl-bar" id="tlBar"><div class="tl-fill" id="tlFill"></div></div>
+      </div>
+      <span class="tl-time" id="tlTime">0:00</span>
+    </div>
+    <div class="btn-row">
+      <div class="group"><span class="glabel">Speed</span>
+        <button data-speed="0.5">½×</button><button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+      </div>
+      <div class="group"><span class="glabel">Camera</span>
+        <button data-cam="cinematic" title="1">Cinematic</button><button data-cam="chase" title="2">Chase</button><button data-cam="orbit" title="3: drag to orbit, scroll to zoom">Orbit</button>
+      </div>
+      <div class="group"><span class="glabel">Overlay</span>
+        <button data-toggle="labels" title="L">Labels</button><button data-toggle="forces" title="F">Forces</button><button data-toggle="sound" title="M">Sound</button>
+      </div>
+      <div class="group"><button id="btnStow" title="S: available when parked with rotors stopped">Stow wing</button></div>
+    </div>
+  </footer>
+
+  <div class="legend" id="legend">
+    <span><i style="background:#5fd4e6"></i>Rotor thrust</span>
+    <span><i style="background:#7be08a"></i>Wing lift</span>
+    <span><i style="background:#ffa94d"></i>Weight</span>
+  </div>
+
+  <div class="loading" id="loading"><div><div class="spinner"></div>Building the Osprey…</div></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
